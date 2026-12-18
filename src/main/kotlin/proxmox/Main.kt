@@ -91,7 +91,9 @@ class Poller(
         val p = product.repoPackage
         val latest = latestVersion(fetchText(packagesUrl(p, codename)), p.pkg) ?: return
         val known = store.version(product)
-        if (known != null && compareVersions(latest, known) > 0) {
+        if (known != null && compareVersions(latest, known) > 0 && isMinorRelease(latest)) {
+            KSLog.info("$product package $latest is a minor release: left to the forum announcement")
+        } else if (known != null && compareVersions(latest, known) > 0) {
             send(topic, packageMessage(product, latest))
             KSLog.info("posted $product package $latest (was $known)")
         }

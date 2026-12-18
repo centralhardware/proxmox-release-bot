@@ -31,4 +31,13 @@ class RepoTest {
         assertTrue(compareVersions("4.1.2-1", "4.1.2") > 0)
         assertEquals(0, compareVersions("0.7.4", "0.7.4"))
     }
+
+    @Test fun minorReleasesAreLeftToTheForum() {
+        assertTrue(isMinorRelease("9.4.0"))
+        assertTrue(isMinorRelease("9.4"))
+        assertTrue(isMinorRelease("4.2.0-1"))
+        assertTrue(!isMinorRelease("9.3.1"))
+        assertTrue(!isMinorRelease("9.2.41"))
+        assertTrue(!isMinorRelease("10.0.1"))
+    }
 }

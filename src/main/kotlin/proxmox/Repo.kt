@@ -36,3 +36,6 @@ fun compareVersions(a: String, b: String): Int {
     }
     return 0
 }
+
+/** X.Y or X.Y.0 (any Debian revision): a minor release, which the forum announces itself. */
+fun isMinorRelease(version: String) = Regex("""^\d+\.\d+(\.0)?(-\d+)?$""").matches(version)
