@@ -13,7 +13,6 @@ import dev.inmo.tgbotapi.types.LinkPreviewOptions
 import dev.inmo.tgbotapi.types.MessageThreadId
 import dev.inmo.tgbotapi.types.RawChatId
 import dev.inmo.tgbotapi.types.message.HTMLParseMode
-import java.io.File
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -21,16 +20,10 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 const val FEED = "https://forum.proxmox.com/forums/announcements.7/index.rss"
 
-@Serializable
-data class State(val seen: Set<String> = emptySet())
-
 private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).followRedirects(HttpClient.Redirect.NORMAL).build()
-private val json = Json { ignoreUnknownKeys = true }
 
 private fun env(name: String) = System.getenv(name)?.takeIf { it.isNotBlank() }
 
@@ -55,26 +48,17 @@ class Poller(
     private val bot: TelegramBot,
     private val chat: ChatId,
     private val topics: Map<Product, Long>,
-    private val stateFile: File,
+    private val store: Store,
 ) {
-    private var state: State? = if (stateFile.exists()) json.decodeFromString<State>(stateFile.readText()) else null
-
-    private fun save(s: State) {
-        stateFile.writeText(json.encodeToString(State.serializer(), s))
-        state = s
-    }
-
     suspend fun poll() {
         val items = parseFeed(fetchFeed())
-        val current = state
-        if (current == null) {
+        if (store.isEmpty()) {
             // first run: everything already in the feed is history, not news
-            save(State(items.map { it.guid }.toSet()))
+            items.forEach { store.add(it, posted = false) }
             KSLog.info("first run: marked ${items.size} existing posts as seen")
             return
         }
-        var seen = current.seen
-        for (item in items.sortedBy { it.published }.filter { it.guid !in seen }) {
+        for (item in items.sortedBy { it.published }.filterNot { store.has(it.guid) }) {
             val release = classify(item)
             val topic = release?.let { topics[it.product] }
             if (release != null && topic != null) {
@@ -89,8 +73,7 @@ class Poller(
             } else {
                 KSLog.info("skipped: ${item.title}")
             }
-            seen = seen + item.guid
-            save(State(seen))
+            store.add(item, posted = release != null && topic != null)
         }
     }
 }
@@ -101,11 +84,11 @@ suspend fun main() {
     val topics = Product.entries.mapNotNull { p -> env(p.env)?.let { p to it.toLong() } }.toMap()
     // krontab format: seconds minutes hours days months
     val schedule = env("POLL_CRON") ?: "0 /5 * * *"
-    val stateFile = File(env("STATE_FILE") ?: "state.json")
+    val store = Store(env("DB_FILE") ?: "bot.db")
 
     longPolling("proxmox-release-bot") {
         KSLog.info("topics: ${topics.entries.joinToString { "${it.key}=${it.value}" }}; schedule '$schedule'")
-        val poller = Poller(this, chat, topics, stateFile)
+        val poller = Poller(this, chat, topics, store)
         launch {
             // once at startup, then on the schedule
             try {

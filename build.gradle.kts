@@ -1,6 +1,5 @@
 plugins {
     kotlin("jvm") version "2.5.0"
-    kotlin("plugin.serialization") version "2.5.0"
     id("com.google.cloud.tools.jib") version "3.5.6"
 }
 
@@ -9,7 +8,7 @@ repositories { maven("https://maven.centralhardware.me/public") }
 dependencies {
     implementation("com.github.centralhardware:ktgbotapi-commons:9f24505bc9")
     implementation("dev.inmo:krontab:3.2.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+    implementation("org.xerial:sqlite-jdbc:3.55.0.0")
     testImplementation(kotlin("test"))
 }
 
@@ -35,7 +34,7 @@ jib {
     }
     container {
         mainClass = "proxmox.MainKt"
-        environment = mapOf("STATE_FILE" to "/data/state.json")
+        environment = mapOf("DB_FILE" to "/data/bot.db")
         volumes = listOf("/data")
         // /health, served by ktgbotapi-commons
         ports = listOf("8081")

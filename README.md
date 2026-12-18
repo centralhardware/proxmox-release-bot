@@ -17,6 +17,6 @@ On its first start it marks everything already in the feed as seen, so it posts 
 | `TOPIC_PDM` | Topic id for Proxmox Datacenter Manager |
 | `TOPIC_POM` | Topic id for Proxmox Offline Mirror |
 | `POLL_CRON` | [krontab](https://github.com/InsanusMokrassar/krontab) schedule (sec min hour day month), default `0 /5 * * *` |
-| `STATE_FILE` | Seen-posts file, `/data/state.json` in the image: bind-mount a host folder on `/data` |
+| `DB_FILE` | SQLite file of handled posts, `/data/bot.db` in the image: bind-mount a host folder on `/data` |
 
 A product with no topic set is skipped.
