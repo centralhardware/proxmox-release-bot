@@ -8,6 +8,7 @@ repositories { maven("https://maven.centralhardware.me/public") }
 
 dependencies {
     implementation("com.github.centralhardware:ktgbotapi-commons:9f24505bc9")
+    implementation("dev.inmo:krontab:3.2.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     testImplementation(kotlin("test"))
 }

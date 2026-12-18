@@ -16,7 +16,7 @@ On its first start it marks everything already in the feed as seen, so it posts 
 | `TOPIC_PMG` | Topic id for Proxmox Mail Gateway |
 | `TOPIC_PDM` | Topic id for Proxmox Datacenter Manager |
 | `TOPIC_POM` | Topic id for Proxmox Offline Mirror |
-| `POLL_MINUTES` | Poll interval, default 30 |
+| `POLL_CRON` | [krontab](https://github.com/InsanusMokrassar/krontab) schedule (sec min hour day month), default `0 /30 * * *` |
 | `STATE_FILE` | Seen-posts file, `/data/state.json` in the image: mount a volume on `/data` |
 
 A product with no topic set is skipped.

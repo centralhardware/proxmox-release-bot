@@ -1,5 +1,6 @@
 package proxmox
 
+import dev.inmo.krontab.doInfinity
 import dev.inmo.kslog.common.KSLog
 import dev.inmo.kslog.common.info
 import dev.inmo.kslog.common.warning
@@ -18,7 +19,6 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.time.format.DateTimeFormatter
-import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -96,19 +96,19 @@ class Poller(
 suspend fun main() {
     val chat = ChatId(RawChatId(env("CHAT_ID")?.toLong() ?: error("CHAT_ID is not set")))
     val topics = Product.entries.mapNotNull { p -> env(p.env)?.let { p to it.toLong() } }.toMap()
-    val interval = Duration.ofMinutes(env("POLL_MINUTES")?.toLong() ?: 30)
+    // krontab format: seconds minutes hours days months
+    val schedule = env("POLL_CRON") ?: "0 /30 * * *"
     val stateFile = File(env("STATE_FILE") ?: "state.json")
 
     // long polling only for the commons' logging and /health: the bot handles no updates
-    val (bot, job) = longPolling("proxmox-release-bot") {}
-    KSLog.info("topics: ${topics.entries.joinToString { "${it.key}=${it.value}" }}; polling every $interval")
+    val (bot, _) = longPolling("proxmox-release-bot") {}
+    KSLog.info("topics: ${topics.entries.joinToString { "${it.key}=${it.value}" }}; schedule '$schedule'")
     val poller = Poller(bot, chat, topics, stateFile)
-    while (job.isActive) {
-        try {
-            poller.poll()
-        } catch (e: Exception) {
-            KSLog.warning("poll failed", e)
-        }
-        delay(interval.toMillis())
+    suspend fun tick() = try {
+        poller.poll()
+    } catch (e: Exception) {
+        KSLog.warning("poll failed", e)
     }
+    tick()
+    doInfinity(schedule) { tick() }
 }
