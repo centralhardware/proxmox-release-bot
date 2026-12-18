@@ -41,7 +41,16 @@ fun message(r: Release): String = buildString {
     append("<a href=\"").append(html(r.item.link)).append("\">Announcement</a>")
 }
 
-suspend fun fetchFeed(): String = http.get(FEED) {
+suspend fun fetchFeed(): String = fetchText(FEED)
+
+fun packageMessage(product: Product, version: String): String {
+    val p = product.repoPackage
+    return "<b>${html(product.title)} ${html(version)}</b>\n" +
+        "New <code>${html(p.pkg)}</code> in the no-subscription repository.\n\n" +
+        "<a href=\"https://git.proxmox.com/?p=${html(p.pkg)}.git;a=shortlog\">Changes</a>"
+}
+
+suspend fun fetchText(url: String): String = http.get(url) {
     header(HttpHeaders.UserAgent, "proxmox-release-bot")
     expectSuccess = true
 }.bodyAsText()
@@ -51,8 +60,45 @@ class Poller(
     private val chat: ChatId,
     private val topics: Map<Product, Long>,
     private val store: Store,
+    private val codename: String,
 ) {
+    private suspend fun send(topic: Long, text: String) = bot.sendTextMessage(
+        chat,
+        text,
+        parseMode = HTMLParseMode,
+        linkPreviewOptions = LinkPreviewOptions.Disabled,
+        threadId = MessageThreadId(topic),
+    )
+
     suspend fun poll() {
+        try {
+            pollFeed()
+        } catch (e: Exception) {
+            KSLog.warning("feed poll failed", e)
+        }
+        // one product failing (repo down, package renamed) must not stop the others
+        for ((product, topic) in topics) {
+            try {
+                pollRepo(product, topic)
+            } catch (e: Exception) {
+                KSLog.warning("repo poll failed for $product", e)
+            }
+        }
+    }
+
+    /** Every new package version in the product's apt repo, e.g. pve-manager 9.3.1. The first sighting is only stored. */
+    private suspend fun pollRepo(product: Product, topic: Long) {
+        val p = product.repoPackage
+        val latest = latestVersion(fetchText(packagesUrl(p, codename)), p.pkg) ?: return
+        val known = store.version(product)
+        if (known != null && compareVersions(latest, known) > 0) {
+            send(topic, packageMessage(product, latest))
+            KSLog.info("posted $product package $latest (was $known)")
+        }
+        if (known == null || compareVersions(latest, known) > 0) store.setVersion(product, latest)
+    }
+
+    private suspend fun pollFeed() {
         val items = parseFeed(fetchFeed())
         if (store.isEmpty()) {
             // first run: everything already in the feed is history, not news
@@ -64,13 +110,7 @@ class Poller(
             val release = classify(item)
             val topic = release?.let { topics[it.product] }
             if (release != null && topic != null) {
-                bot.sendTextMessage(
-                    chat,
-                    message(release),
-                    parseMode = HTMLParseMode,
-                    linkPreviewOptions = LinkPreviewOptions.Disabled,
-                    threadId = MessageThreadId(topic),
-                )
+                send(topic, message(release))
                 KSLog.info("posted ${release.product} ${release.version}")
             } else {
                 KSLog.info("skipped: ${item.title}")
@@ -86,11 +126,12 @@ suspend fun main() {
     val topics = Product.entries.mapNotNull { p -> env(p.env)?.let { p to it.toLong() } }.toMap()
     // krontab format: seconds minutes hours days months
     val schedule = env("POLL_CRON") ?: "0 /5 * * *"
+    val codename = env("DEBIAN_CODENAME") ?: "trixie"
     val store = Store(env("DB_FILE") ?: "bot.db")
 
     longPolling("proxmox-release-bot") {
         KSLog.info("topics: ${topics.entries.joinToString { "${it.key}=${it.value}" }}; schedule '$schedule'")
-        val poller = Poller(this, chat, topics, store)
+        val poller = Poller(this, chat, topics, store, codename)
         launch {
             // once at startup, then on the schedule
             try {
