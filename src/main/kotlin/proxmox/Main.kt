@@ -100,13 +100,19 @@ suspend fun main() {
     val chat = ChatId(RawChatId(env("CHAT_ID")?.toLong() ?: error("CHAT_ID is not set")))
     val topics = Product.entries.mapNotNull { p -> env(p.env)?.let { p to it.toLong() } }.toMap()
     // krontab format: seconds minutes hours days months
-    val schedule = env("POLL_CRON") ?: "0 /30 * * *"
+    val schedule = env("POLL_CRON") ?: "0 /5 * * *"
     val stateFile = File(env("STATE_FILE") ?: "state.json")
 
     longPolling("proxmox-release-bot") {
         KSLog.info("topics: ${topics.entries.joinToString { "${it.key}=${it.value}" }}; schedule '$schedule'")
         val poller = Poller(this, chat, topics, stateFile)
         launch {
+            // once at startup, then on the schedule
+            try {
+                poller.poll()
+            } catch (e: Exception) {
+                KSLog.warning("poll failed", e)
+            }
             doInfinity(schedule) {
                 // caught here: an exception escaping the block would end doInfinity's loop for good
                 try {
