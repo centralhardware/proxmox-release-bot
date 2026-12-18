@@ -71,37 +71,50 @@ class Poller(
     )
 
     suspend fun poll() {
-        try {
-            pollFeed()
+        val items = try {
+            parseFeed(fetchFeed()).also { pollFeed(it) }
         } catch (e: Exception) {
             KSLog.warning("feed poll failed", e)
+            return // without the feed, a repo version cannot be checked against its announcement
         }
+        val announced = items.mapNotNull(::classify).map { it.product to normalizeVersion(it.version) }.toSet()
         // one product failing (repo down, package renamed) must not stop the others
         for ((product, topic) in topics) {
             try {
-                pollRepo(product, topic)
+                pollRepo(product, topic, announced)
             } catch (e: Exception) {
                 KSLog.warning("repo poll failed for $product", e)
             }
         }
     }
 
-    /** Every new package version in the product's apt repo, e.g. pve-manager 9.3.1. The first sighting is only stored. */
-    private suspend fun pollRepo(product: Product, topic: Long) {
+    /**
+     * Every new package version in the product's apt repo, e.g. pve-manager 9.3.1. The first sighting is only stored.
+     * A version the forum announces (it is in the feed) is left to that post; a minor release (9.4.0) not in the
+     * feed yet is not stored, so it is checked again until its announcement shows up.
+     */
+    private suspend fun pollRepo(product: Product, topic: Long, announced: Set<Pair<Product, String>>) {
         val p = product.repoPackage
         val latest = latestVersion(fetchText(packagesUrl(p, codename)), p.pkg) ?: return
         val known = store.version(product)
-        if (known != null && compareVersions(latest, known) > 0 && isMinorRelease(latest)) {
-            KSLog.info("$product package $latest is a minor release: left to the forum announcement")
-        } else if (known != null && compareVersions(latest, known) > 0) {
-            send(topic, packageMessage(product, latest))
-            KSLog.info("posted $product package $latest (was $known)")
+        if (known != null && compareVersions(latest, known) <= 0) return
+        when {
+            known == null -> {}
+            (product to normalizeVersion(latest)) in announced ->
+                KSLog.info("$product package $latest is in the forum feed: posted from there")
+            isMinorRelease(latest) -> {
+                KSLog.info("$product package $latest: waiting for its forum announcement")
+                return
+            }
+            else -> {
+                send(topic, packageMessage(product, latest))
+                KSLog.info("posted $product package $latest (was $known)")
+            }
         }
-        if (known == null || compareVersions(latest, known) > 0) store.setVersion(product, latest)
+        store.setVersion(product, latest)
     }
 
-    private suspend fun pollFeed() {
-        val items = parseFeed(fetchFeed())
+    private suspend fun pollFeed(items: List<Item>) {
         if (store.isEmpty()) {
             // first run: everything already in the feed is history, not news
             items.forEach { store.add(it, posted = false) }

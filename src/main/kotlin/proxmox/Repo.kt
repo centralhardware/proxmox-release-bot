@@ -37,5 +37,12 @@ fun compareVersions(a: String, b: String): Int {
     return 0
 }
 
-/** X.Y or X.Y.0 (any Debian revision): a minor release, which the forum announces itself. */
-fun isMinorRelease(version: String) = Regex("""^\d+\.\d+(\.0)?(-\d+)?$""").matches(version)
+/** 9.4.0-1 → 9.4, so a package version can be matched with the forum's "Proxmox VE 9.4". */
+fun normalizeVersion(version: String): String {
+    var v = version.substringBefore('-')
+    while (v.count { it == '.' } > 1 && v.endsWith(".0")) v = v.removeSuffix(".0")
+    return v
+}
+
+/** X.Y or X.Y.0: a minor release, which the forum announces itself. */
+fun isMinorRelease(version: String) = normalizeVersion(version).count { it == '.' } <= 1

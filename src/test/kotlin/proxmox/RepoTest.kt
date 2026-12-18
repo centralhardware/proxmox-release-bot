@@ -40,4 +40,11 @@ class RepoTest {
         assertTrue(!isMinorRelease("9.2.41"))
         assertTrue(!isMinorRelease("10.0.1"))
     }
+
+    @Test fun normalize() {
+        assertEquals("9.4", normalizeVersion("9.4.0"))
+        assertEquals("4.2", normalizeVersion("4.2.0-1"))
+        assertEquals("9.3.1", normalizeVersion("9.3.1"))
+        assertEquals("10.0", normalizeVersion("10.0"))
+    }
 }
