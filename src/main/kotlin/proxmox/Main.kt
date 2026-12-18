@@ -62,16 +62,18 @@ fun main() {
     val stateFile = File(env("STATE_FILE") ?: "state.json")
     println("topics: ${topics.entries.joinToString { "${it.key}=${it.value}" }}; polling every $interval")
 
-    var state = if (stateFile.exists()) json.decodeFromString<State>(stateFile.readText()) else null
+    var state: State? = if (stateFile.exists()) json.decodeFromString<State>(stateFile.readText()) else null
+    fun save(s: State) = stateFile.writeText(json.encodeToString(State.serializer(), s))
     while (true) {
         try {
             val items = parseFeed(fetchFeed())
-            if (state == null) {
+            var seen = state
+            if (seen == null) {
                 // first run: everything already in the feed is history, not news
-                state = State(items.map { it.guid }.toSet())
+                seen = State(items.map { it.guid }.toSet())
                 println("first run: marked ${items.size} existing posts as seen")
             } else {
-                for (item in items.sortedBy { it.published }.filter { it.guid !in state!!.seen }) {
+                for (item in items.sortedBy { it.published }.filter { it.guid !in seen.seen }) {
                     val release = classify(item)
                     val topic = release?.let { topics[it.product] }
                     if (release != null && topic != null) {
@@ -80,11 +82,12 @@ fun main() {
                     } else {
                         println("skipped: ${item.title}")
                     }
-                    state = State(state!!.seen + item.guid)
-                    stateFile.writeText(json.encodeToString(State.serializer(), state!!))
+                    seen = State(seen.seen + item.guid)
+                    save(seen)
                 }
             }
-            stateFile.writeText(json.encodeToString(State.serializer(), state!!))
+            save(seen)
+            state = seen
         } catch (e: Exception) {
             System.err.println("poll failed: $e")
         }
