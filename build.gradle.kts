@@ -7,6 +7,7 @@ plugins {
 repositories { maven("https://maven.centralhardware.me/public") }
 
 dependencies {
+    implementation("com.github.centralhardware:ktgbotapi-commons:9f24505bc9")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     testImplementation(kotlin("test"))
 }
@@ -35,6 +36,9 @@ jib {
         mainClass = "proxmox.MainKt"
         environment = mapOf("STATE_FILE" to "/data/state.json")
         volumes = listOf("/data")
+        // /health, served by ktgbotapi-commons
+        ports = listOf("8081")
+        jvmFlags = listOf("-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0")
         creationTime = "USE_CURRENT_TIMESTAMP"
     }
 }
