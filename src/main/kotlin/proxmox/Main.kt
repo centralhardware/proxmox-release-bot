@@ -19,6 +19,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -100,15 +101,17 @@ suspend fun main() {
     val schedule = env("POLL_CRON") ?: "0 /30 * * *"
     val stateFile = File(env("STATE_FILE") ?: "state.json")
 
-    // long polling only for the commons' logging and /health: the bot handles no updates
-    val (bot, _) = longPolling("proxmox-release-bot") {}
-    KSLog.info("topics: ${topics.entries.joinToString { "${it.key}=${it.value}" }}; schedule '$schedule'")
-    val poller = Poller(bot, chat, topics, stateFile)
-    suspend fun tick() = try {
-        poller.poll()
-    } catch (e: Exception) {
-        KSLog.warning("poll failed", e)
-    }
-    tick()
-    doInfinity(schedule) { tick() }
+    longPolling("proxmox-release-bot") {
+        KSLog.info("topics: ${topics.entries.joinToString { "${it.key}=${it.value}" }}; schedule '$schedule'")
+        val poller = Poller(this, chat, topics, stateFile)
+        suspend fun tick() = try {
+            poller.poll()
+        } catch (e: Exception) {
+            KSLog.warning("poll failed", e)
+        }
+        launch {
+            tick()
+            doInfinity(schedule) { tick() }
+        }
+    }.second.join()
 }
