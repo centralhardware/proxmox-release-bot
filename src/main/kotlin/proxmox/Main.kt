@@ -104,14 +104,15 @@ suspend fun main() {
     longPolling("proxmox-release-bot") {
         KSLog.info("topics: ${topics.entries.joinToString { "${it.key}=${it.value}" }}; schedule '$schedule'")
         val poller = Poller(this, chat, topics, stateFile)
-        suspend fun tick() = try {
-            poller.poll()
-        } catch (e: Exception) {
-            KSLog.warning("poll failed", e)
-        }
         launch {
-            tick()
-            doInfinity(schedule) { tick() }
+            doInfinity(schedule) {
+                // caught here: an exception escaping the block would end doInfinity's loop for good
+                try {
+                    poller.poll()
+                } catch (e: Exception) {
+                    KSLog.warning("poll failed", e)
+                }
+            }
         }
     }.second.join()
 }
