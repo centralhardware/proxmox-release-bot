@@ -1,0 +1,66 @@
+package proxmox
+
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import javax.xml.parsers.DocumentBuilderFactory
+import org.w3c.dom.Element
+
+enum class Product(val title: String, val env: String, private val names: List<String>) {
+    VE("Proxmox Virtual Environment", "TOPIC_PVE", listOf("Virtual Environment", "VE")),
+    BACKUP("Proxmox Backup Server", "TOPIC_PBS", listOf("Backup Server")),
+    MAIL("Proxmox Mail Gateway", "TOPIC_PMG", listOf("Mail Gateway")),
+    DATACENTER("Proxmox Datacenter Manager", "TOPIC_PDM", listOf("Datacenter Manager")),
+    OFFLINE_MIRROR("Proxmox Offline Mirror", "TOPIC_POM", listOf("Offline Mirror"));
+
+    /** "Proxmox <name> <version>" at the start of a title; the version must start with a digit. */
+    val pattern = Regex("""^Proxmox (?:${names.joinToString("|") { Regex.escape(it) }})\s+(\d+(?:\.\d+)*)\b""", RegexOption.IGNORE_CASE)
+}
+
+data class Item(val guid: String, val title: String, val link: String, val published: ZonedDateTime, val html: String)
+
+data class Release(val item: Item, val product: Product, val version: String)
+
+private val PRERELEASE = Regex("""\b(beta|alpha|rc\d*|release candidate|preview|test)\b""", RegexOption.IGNORE_CASE)
+
+fun parseFeed(xml: String): List<Item> {
+    val factory = DocumentBuilderFactory.newInstance().apply {
+        isNamespaceAware = true
+        setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+    }
+    val doc = factory.newDocumentBuilder().parse(xml.byteInputStream())
+    val items = doc.getElementsByTagName("item")
+    return (0 until items.length).map { i ->
+        val e = items.item(i) as Element
+        fun text(tag: String) = e.getElementsByTagName(tag).item(0)?.textContent?.trim().orEmpty()
+        val html = e.getElementsByTagNameNS("http://purl.org/rss/1.0/modules/content/", "encoded").item(0)?.textContent.orEmpty()
+        Item(
+            guid = text("guid").ifEmpty { text("link") },
+            title = text("title"),
+            link = text("link"),
+            published = ZonedDateTime.parse(text("pubDate"), DateTimeFormatter.RFC_1123_DATE_TIME),
+            html = html,
+        )
+    }
+}
+
+/** A stable product release, or null for betas, RCs and announcements that are not releases. */
+fun classify(item: Item): Release? {
+    if (PRERELEASE.containsMatchIn(item.title)) return null
+    for (p in Product.entries) {
+        val m = p.pattern.find(item.title) ?: continue
+        return Release(item, p, m.groupValues[1])
+    }
+    return null
+}
+
+/** The first paragraph of the post as plain text: what the release is about. */
+fun summary(html: String, max: Int = 600): String {
+    val text = html
+        .replace(Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE), "\n")
+        .replace(Regex("<[^>]+>"), "")
+        .replace("&quot;", "\"").replace("&#039;", "'").replace("&apos;", "'")
+        .replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ").replace("&amp;", "&")
+    val paragraphs = text.split(Regex("""\n\s*\n""")).map { it.trim() }.filter { it.isNotEmpty() && it != "Read more" }
+    val first = paragraphs.drop(1).firstOrNull() ?: paragraphs.firstOrNull().orEmpty()
+    return if (first.length <= max) first else first.take(max).substringBeforeLast(' ') + "…"
+}

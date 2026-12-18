@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/">
+  <channel>
+    <language>en-US</language>
+    <title>Announcements</title>
+    <description>General announcements for example new Proxmox products, updates, improvements, events, and so on.</description>
+    <pubDate>Fri, 18 Dec 2026 01:31:06 +0000</pubDate>
+    <lastBuildDate>Fri, 18 Dec 2026 01:31:06 +0000</lastBuildDate>
+    <generator>Proxmox Support Forum</generator>
+    <link>https://forum.proxmox.com/forums/announcements.7/</link>
+    <atom:link rel="self" type="application/rss+xml" href="https://forum.proxmox.com/forums/announcements.7/index.rss"/>
+    <item>
+      <title>Proxmox Datacenter Manager 1.2 released!</title>
+      <pubDate>Wed, 02 Dec 2026 14:03:53 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-datacenter-manager-1-2-released.187923/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187923</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are happy to announce the release of Proxmox Datacenter Manager 1.2!<br />
+<br />
+With this release, Proxmox Datacenter Manager covers many more of the day-to-day tasks you need across multiple clusters, all from a single central interface. Version 1.2 adds remote folders with granular permissions, direct VM and container consoles, bulk guest actions, centralized APT update logs, and Ceph maintenance controls.<br />
+<br />
+Proxmox Datacenter Manager 1.2 is based on Debian 13.8 &quot;Trixie&quot;, uses Linux kernel 7.0 as...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-datacenter-manager-1-2-released.187923/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Virtual Environment 9.3 released!</title>
+      <pubDate>Wed, 25 Nov 2026 14:42:22 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-virtual-environment-9-3-released.187799/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:187799</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are excited to announce the release of Proxmox Virtual Environment 9.3! This release focuses on simplifying SAN and multipath setups across clusters, enabling reliable guest tracking across migrations and backups via unique guest identities, improving routine maintenance and troubleshooting in the web UI, and expanding Software-Defined Networking (SDN) and installer security capabilities.<br />
+<br />
+Proxmox VE 9.3 is based on Debian 13.8 &quot;Trixie&quot; and includes Linux kernel 7.0 as the stable default...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-virtual-environment-9-3-released.187799/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox announces global 24/7 enterprise support and launches Proxmox North America Inc.</title>
+      <pubDate>Wed, 02 Sep 2026 16:28:18 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-announces-global-24-7-enterprise-support-and-launches-proxmox-north-america-inc.186140/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:186140</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are pleased to share two major milestones that will help us better serve our customers and partners worldwide.<br />
+<br />
+<b>Global 24/7 enterprise support</b><br />
+Starting October 19, 2026, Proxmox Enterprise Support will be available around the clock, 365 days a year, across all time zones. Support will continue to be provided directly by Proxmox engineers, giving customers access to the people who develop and maintain our products. The expanded coverage applies to Proxmox Virtual Environment, Proxmox...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-announces-global-24-7-enterprise-support-and-launches-proxmox-north-america-inc.186140/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Virtual Environment now available for 64-bit ARM (arm64)!</title>
+      <pubDate>Wed, 05 Aug 2026 09:32:47 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-virtual-environment-now-available-for-64-bit-arm-arm64.185526/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:185526</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are excited to announce the first release of Proxmox Virtual Environment with official support for a second CPU architecture: 64-bit ARM (arm64/aarch64). Until now, Proxmox VE was available for x86-64 (amd64) only.<br />
+<br />
+Proxmox VE 9.2 for arm64 shares the code base, package repositories, and release lifecycle with its x86-64 counterpart. It is built on Debian 13.5 &quot;Trixie&quot; with Linux kernel 7.0 as the stable default, and ships the same versions of our underlying key technologies, including...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-virtual-environment-now-available-for-64-bit-arm-arm64.185526/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>New Debug Symbol (dbgsym) Package Repository</title>
+      <pubDate>Mon, 20 Jul 2026 07:11:19 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/new-debug-symbol-dbgsym-package-repository.185189/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:185189</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Today we&#039;re introducing a dedicated repository for debug symbol packages, reachable at <a href="https://dbgsym.proxmox.com/" target="_blank" class="link link--external" rel="noopener">https://dbgsym.proxmox.com/</a>.<br />
+<br />
+Debug symbol packages (named <code class="bbCodeInline">&lt;package&gt;-dbgsym</code>) contain the detached debug information for their matching binary package. They are not needed for normal operation, but let tools such as <code class="bbCodeInline">gdb</code>, <code class="bbCodeInline">systemd-coredump</code> or <code class="bbCodeInline">crash</code> produce useful backtraces when analyzing a crash or hang.<br />
+<br />
+Effective immediately, these packages are served from this separate...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/new-debug-symbol-dbgsym-package-repository.185189/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Mail Gateway 9.1 released!</title>
+      <pubDate>Thu, 11 Jun 2026 12:00:56 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-mail-gateway-9-1-released.184239/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:184239</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are excited to announce the release of <b>Proxmox Mail Gateway 9.1</b>!<br />
+<br />
+This release is based on Debian 13.5 &quot;Trixie&quot; and ships the Linux kernel 7.0 as the new stable default. It includes the latest versions of ZFS 2.4, PostgreSQL 17, SpamAssassin 4.0.2 (with updated rulesets), and ClamAV 1.4.4.<br />
+<br />
+<b>Some highlights of Proxmox Mail Gateway 9.1</b><br />
+<ul>
+<li data-xf-list-type="ul">Several usability improvements for the spam quarantine, available in both the desktop and the mobile-friendly interface:<ul>
+<li data-xf-list-type="ul">Mark mails...</li>
+</ul></li>
+</ul><br />
+<a href="https://forum.proxmox.com/threads/proxmox-mail-gateway-9-1-released.184239/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Datacenter Manager 1.1 released!</title>
+      <pubDate>Thu, 28 May 2026 11:48:12 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-datacenter-manager-1-1-released.183902/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:183902</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are pleased to announce the release of Proxmox Datacenter Manager 1.1!<br />
+<br />
+This point release focuses on expanding visibility and automation for large-scale, multi-site deployments. Our main focus for this iteration has been introducing integrated automation installation workflows and taking our first major steps toward comprehensive, cross-remote guest management. This helps you manage your virtualized environments safely and efficiently at scale.<br />
+<br />
+Proxmox Datacenter Manager 1.1 is based on...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-datacenter-manager-1-1-released.183902/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Virtual Environment 9.2 available!</title>
+      <pubDate>Thu, 21 May 2026 13:04:14 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-virtual-environment-9-2-available.183741/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:183741</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are excited to announce the release of Proxmox Virtual Environment 9.2. This release focuses heavily on platform refinement, stability, and core optimization.<br />
+<br />
+Proxmox VE 9.2 is built on the robust Debian 13.5 &quot;Trixie&quot; and ships with Linux kernel 7.0 as the new stable default. In addition to core system enhancements, this update integrates the latest versions of our key underlying technologies, including QEMU 11.0, LXC 7.0, and ZFS 2.4. Storage capabilities have also been advanced with...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-virtual-environment-9-2-available.183741/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Backup Server 4.2 released!</title>
+      <pubDate>Wed, 29 Apr 2026 12:26:27 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-backup-server-4-2-released.183129/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:183129</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We&#039;re pleased to announce the release of <b>Proxmox Backup Server 4.2</b>.<br />
+<br />
+This version is based on Debian 13.4 (&quot;Trixie&quot;), uses Linux kernel 7.0 as the new stable default for improved hardware support, and comes with ZFS 2.4 for reliable, enterprise-grade storage.<br />
+<br />
+<b>Here are the highlights</b><br />
+<ul>
+<li data-xf-list-type="ul">Move groups and namespaces within a datastore for easier backup reorganization</li>
+<li data-xf-list-type="ul">Server-side encryption/decryption for sync jobs</li>
+<li data-xf-list-type="ul">Improved sync performance with concurrent group processing...</li>
+</ul><br />
+<a href="https://forum.proxmox.com/threads/proxmox-backup-server-4-2-released.183129/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>New Archive CDN for End-of-Life (EOL) Releases</title>
+      <pubDate>Fri, 09 Jan 2026 17:43:29 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/new-archive-cdn-for-end-of-life-eol-releases.178957/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:178957</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">Today, we announce the availability of a new archive CDN dedicated to the long-term archival of our old and End-of-Life (EOL) releases.<br />
+Effective immediately, this archive hosts all repositories for releases based on <b>Debian 10 (Buster) and older</b>.<br />
+<br />
+The archive is reachable via the following URLs:<br />
+<ul>
+<li data-xf-list-type="ul"><a href="http://archive.proxmox.com/" target="_blank" class="link link--external" rel="noopener">http://archive.proxmox.com/</a></li>
+<li data-xf-list-type="ul"><a href="https://archive.proxmox.com/" target="_blank" class="link link--external" rel="noopener">https://archive.proxmox.com/</a></li>
+</ul><br />
+To use the archive for an EOL release, you will need to change the domain in the apt repository configuration...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/new-archive-cdn-for-end-of-life-eol-releases.178957/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Datacenter Manager 1.0 (stable)</title>
+      <pubDate>Thu, 04 Dec 2025 11:49:23 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-datacenter-manager-1-0-stable.177320/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:177320</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We&#039;re very excited to present the first stable release of our new Proxmox Datacenter Manager!<br />
+<br />
+Proxmox Datacenter Manager is an open-source, centralized management solution to oversee and manage multiple, independent Proxmox-based environments. It provides an aggregated view of all your connected nodes and clusters and is designed to manage complex and distributed infrastructures, from local installations to globally scaled data centers. With multi-cluster management it enables management...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-datacenter-manager-1-0-stable.177320/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Backup Server 4.1 released!</title>
+      <pubDate>Wed, 26 Nov 2025 12:30:29 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-backup-server-4-1-released.176866/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:176866</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We&#039;re pleased to announce the release of <b>Proxmox Backup Server 4.1</b>.<br />
+<br />
+This version is based on Debian 13.2 (“Trixie”), uses Linux kernel 6.17.2-1 as the new stable default, and comes with ZFS 2.3.4 for reliable, enterprise-grade storage and improved hardware support.<br />
+<br />
+<b>Here are the highlights</b><br />
+<ul>
+<li data-xf-list-type="ul">User-based traffic control for more fine-grained bandwidth management across backup and restore operations</li>
+<li data-xf-list-type="ul">Configurable parallelism for verify jobs to optimize runtimes and balance...</li>
+</ul><br />
+<a href="https://forum.proxmox.com/threads/proxmox-backup-server-4-1-released.176866/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Virtual Environment 9.1 available!</title>
+      <pubDate>Wed, 19 Nov 2025 12:52:16 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-virtual-environment-9-1-available.176254/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:176254</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We&#039;re proud to present the next iteration of our Proxmox Virtual Environment platform. This new version 9.1 is the first point release since our major update and is dedicated to refinement.<br />
+<br />
+This release is based on Debian 13.2 &quot;Trixie&quot; but we&#039;re using the newer Linux kernel 6.17.2 as new stable default. In addition to the main system enhancements, this update incorporates the latest versions of core technologies, including QEMU 10.1.2, LXC 6.0.5, ZFS 2.3.4, and Ceph Squid 19.2.3, all fully...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-virtual-environment-9-1-available.176254/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Mail Gateway 9.0 released!</title>
+      <pubDate>Wed, 01 Oct 2025 12:13:23 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-mail-gateway-9-0-released.173158/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:173158</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are pleased to announce the first stable release of Proxmox Mail Gateway 9.0 - immediately available for download!<br />
+<br />
+Twenty years after its first release, the new version of our email security solution is based on Debian 13.1 &quot;Trixie&quot;, but defaulting to the newer Linux kernel 6.14.11-2. The latest versions of ZFS 2.3.4, PostgreSQL 17, SpamAssassin 4.0.2 (with updated rulesets), and ClamAV 1.4.3 are included.<br />
+<br />
+<b>Some highlights of Proxmox Mail Gateway 9.0</b><br />
+<ul>
+<li data-xf-list-type="ul">New Quarantine UI on...</li>
+</ul><br />
+<a href="https://forum.proxmox.com/threads/proxmox-mail-gateway-9-0-released.173158/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Mail Gateway 9.0 Beta released!</title>
+      <pubDate>Wed, 24 Sep 2025 13:47:51 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-mail-gateway-9-0-beta-released.172606/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:172606</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are pleased to announce the first beta release of Proxmox Mail Gateway 9.0! The new version of our email security solution is based on Debian 13.1 &quot;Trixie&quot;, but defaulting to the newer Linux kernel 6.14.11-2. The latest versions of ZFS 2.3.4, PostgreSQL 17, SpamAssassin 4.0.2 (with updated rulesets), and ClamAV 1.4.3 are included.<br />
+<br />
+<b>Some highlights of Proxmox Mail Gateway 9.0 Beta</b><br />
+<ul>
+<li data-xf-list-type="ul">New Quarantine UI on mobile browsers based on the modern Rust-based Yew framework...</li>
+</ul><br />
+<a href="https://forum.proxmox.com/threads/proxmox-mail-gateway-9-0-beta-released.172606/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Datacenter Manager 0.9 Beta released!</title>
+      <pubDate>Thu, 11 Sep 2025 13:48:56 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-datacenter-manager-0-9-beta-released.171741/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:171741</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">After months of hard work and collaboration with our community, we are thrilled to release the beta version of Proxmox Datacenter Manager. This version is based on the great Debian 13 &quot;Trixie&quot; and comes with a 6.14.11 Kernel as stable default and ZFS 2.3.4.<br />
+<br />
+Note: The current release of Proxmox Datacenter Manager 0.9 is a beta version.<br />
+<br />
+<b>Here are some of the highlights of the Proxmox Datacenter Manager 0.9 Beta version</b><br />
+<ul>
+<li data-xf-list-type="ul">EVPN configuration for Software-Defined Networking between...</li>
+</ul><br />
+<a href="https://forum.proxmox.com/threads/proxmox-datacenter-manager-0-9-beta-released.171741/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Backup Server 4.0 released!</title>
+      <pubDate>Wed, 06 Aug 2025 12:32:09 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-backup-server-4-0-released.169305/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:169305</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are pleased to announce the first stable release of Proxmox Backup Server 4.0 - immediately available for download!<br />
+<br />
+The new version is based on the great Debian 13 &quot;Trixie&quot; but we&#039;re using a newer Linux kernel 6.14.8-2 as stable default in Proxmox Backup Server, including ZFS 2.3.3.<br />
+<br />
+We&#039;re incredibly proud of the hard work that has gone into this release and can&#039;t wait for you to experience it.<br />
+<br />
+<b>Some of the exciting new features we&#039;ve packed into Proxmox Backup Server 4.0:</b><br />
+<ul>
+<li data-xf-list-type="ul">...</li>
+</ul><br />
+<a href="https://forum.proxmox.com/threads/proxmox-backup-server-4-0-released.169305/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Virtual Environment 9.0 released!</title>
+      <pubDate>Tue, 05 Aug 2025 13:00:59 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-virtual-environment-9-0-released.169257/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:169257</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are pleased to announce the first stable release of Proxmox Virtual Environment v9.0 - immediately available for download!<br />
+<br />
+The new version is based on the great Debian 13 &quot;Trixie&quot; but we&#039;re using a newer Linux kernel 6.14.8-2 as stable default in Proxmox VE. <br />
+Beyond the core system updates, we&#039;ve also refreshed many of our included technologies. You&#039;ll find updated versions of essential software like QEMU 10.0.2, LXC 6.0.4, ZFS 2.3.3, and Ceph Squid 19.2.3, all integrated seamlessly...<br />
+<br />
+<a href="https://forum.proxmox.com/threads/proxmox-virtual-environment-9-0-released.169257/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox Backup Server 4.0 BETA released!</title>
+      <pubDate>Thu, 24 Jul 2025 14:49:49 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-backup-server-4-0-beta-released.168833/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:168833</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are pleased to announce the first beta release of Proxmox Backup Server 4.0! The 4.x family is based on the great Debian 13 &quot;Trixie&quot; and comes with a 6.14.8 kernel and OpenZFS 2.3.3.<br />
+<br />
+Note: The current release of Proxmox Backup Server 4.0 is a beta version.<br />
+<br />
+<b>Here are some of the highlights of the Proxmox Backup Server 4.0 beta version</b><br />
+<ul>
+<li data-xf-list-type="ul"> S3-compatible object stores as backup storage backend (technology preview).</li>
+<li data-xf-list-type="ul"> ZFS 2.3 with RAID-Z expansion.</li>
+<li data-xf-list-type="ul"> Automatically trigger sync...</li>
+</ul><br />
+<a href="https://forum.proxmox.com/threads/proxmox-backup-server-4-0-beta-released.168833/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+    <item>
+      <title>Proxmox VE 9.0 BETA released!</title>
+      <pubDate>Fri, 18 Jul 2025 14:55:14 +0000</pubDate>
+      <link>https://forum.proxmox.com/threads/proxmox-ve-9-0-beta-released.168618/</link>
+      <guid isPermaLink="false">urn:xenforo:thread:168618</guid>
+      <author>invalid@example.com (t.lamprecht)</author>
+      <category domain="https://forum.proxmox.com/forums/announcements.7/"><![CDATA[Announcements]]></category>
+      <dc:creator>t.lamprecht</dc:creator>
+      <content:encoded><![CDATA[<div class="bbWrapper">We are pleased to announce the first beta release of Proxmox Virtual Environment 9.0! The 9.x family is based on the great Debian 13 &quot;Trixie&quot; and comes with a 6.14.8-1 kernel, QEMU 10.0.2, LXC 6.0.4, OpenZFS 2.3.3.<br />
+<br />
+Note: The current release of Proxmox Virtual Environment 9.0 is a beta version. If you test or upgrade, make sure to first create backups of your data. We recommend <a href="https://www.proxmox.com/en/proxmox-backup-server" target="_blank" class="link link--external" rel="noopener">Proxmox Backup Server</a> to do so.<br />
+<br />
+<b>Here are some of the highlights of the Proxmox VE 9.0 beta version</b><br />
+<ul>
+<li data-xf-list-type="ul">...</li>
+</ul><br />
+<a href="https://forum.proxmox.com/threads/proxmox-ve-9-0-beta-released.168618/" class="link link--internal">Read more</a></div>]]></content:encoded>
+      <slash:comments>0</slash:comments>
+    </item>
+  </channel>
+</rss>

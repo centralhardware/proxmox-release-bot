@@ -1,0 +1,40 @@
+plugins {
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
+    id("com.google.cloud.tools.jib") version "3.5.6"
+}
+
+repositories { maven("https://maven.centralhardware.me/public") }
+
+dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+    testImplementation(kotlin("test"))
+}
+
+kotlin {
+    jvmToolchain(25)
+    compilerOptions { allWarningsAsErrors = true }
+}
+
+tasks.test {
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "skipped", "failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
+jib {
+    from { image = "eclipse-temurin:25-jre" }
+    to {
+        val repo = System.getenv("GITHUB_REPOSITORY")?.lowercase() ?: "local/proxmox-release-bot"
+        // only the commit tag: CI moves "latest" (what Coolify runs) after the tests passed
+        image = "ghcr.io/$repo:sha-${System.getenv("GITHUB_SHA")?.take(7) ?: "dev"}"
+    }
+    container {
+        mainClass = "proxmox.MainKt"
+        environment = mapOf("STATE_FILE" to "/data/state.json")
+        volumes = listOf("/data")
+        creationTime = "USE_CURRENT_TIMESTAMP"
+    }
+}
