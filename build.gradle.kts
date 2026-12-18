@@ -8,6 +8,9 @@ repositories { maven("https://maven.centralhardware.me/public") }
 dependencies {
     implementation("com.github.centralhardware:ktgbotapi-commons:9f24505bc9")
     implementation("dev.inmo:krontab:3.2.0")
+    implementation("org.jetbrains.exposed:exposed-core:1.6.2")
+    implementation("org.jetbrains.exposed:exposed-jdbc:1.6.2")
+    implementation("org.jetbrains.exposed:exposed-java-time:1.6.2")
     implementation("org.xerial:sqlite-jdbc:3.55.0.0")
     testImplementation(kotlin("test"))
 }

@@ -1,36 +1,42 @@
 package proxmox
 
-import java.sql.Connection
-import java.sql.DriverManager
+import org.jetbrains.exposed.v1.core.Table
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.javatime.CurrentTimestamp
+import org.jetbrains.exposed.v1.javatime.timestamp
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.SchemaUtils
+import org.jetbrains.exposed.v1.jdbc.insertIgnore
+import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 /** Announcements already handled (posted or skipped), by feed guid. */
+object Seen : Table("seen") {
+    val guid = text("guid")
+    val title = text("title")
+    val posted = bool("posted")
+    val seenAt = timestamp("seen_at").defaultExpression(CurrentTimestamp)
+    override val primaryKey = PrimaryKey(guid)
+}
+
 class Store(path: String) {
-    private val db: Connection = DriverManager.getConnection("jdbc:sqlite:$path").apply {
-        createStatement().use {
-            it.executeUpdate(
-                """CREATE TABLE IF NOT EXISTS seen (
-                    guid TEXT PRIMARY KEY,
-                    title TEXT NOT NULL,
-                    posted INTEGER NOT NULL,
-                    seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-                )""",
-            )
-        }
+    private val db = Database.connect("jdbc:sqlite:$path", driver = "org.sqlite.JDBC")
+
+    init {
+        transaction(db) { SchemaUtils.create(Seen) }
     }
 
-    fun isEmpty(): Boolean = db.createStatement().use { st -> st.executeQuery("SELECT 1 FROM seen LIMIT 1").use { !it.next() } }
+    fun isEmpty(): Boolean = transaction(db) { Seen.selectAll().limit(1).empty() }
 
-    fun has(guid: String): Boolean = db.prepareStatement("SELECT 1 FROM seen WHERE guid = ?").use { st ->
-        st.setString(1, guid)
-        st.executeQuery().use { it.next() }
-    }
+    fun has(guid: String): Boolean = transaction(db) { !Seen.selectAll().where { Seen.guid eq guid }.empty() }
 
     fun add(item: Item, posted: Boolean) {
-        db.prepareStatement("INSERT OR IGNORE INTO seen (guid, title, posted) VALUES (?, ?, ?)").use { st ->
-            st.setString(1, item.guid)
-            st.setString(2, item.title)
-            st.setInt(3, if (posted) 1 else 0)
-            st.executeUpdate()
+        transaction(db) {
+            Seen.insertIgnore {
+                it[guid] = item.guid
+                it[title] = item.title
+                it[Seen.posted] = posted
+            }
         }
     }
 }

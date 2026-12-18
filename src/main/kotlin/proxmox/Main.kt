@@ -13,17 +13,22 @@ import dev.inmo.tgbotapi.types.LinkPreviewOptions
 import dev.inmo.tgbotapi.types.MessageThreadId
 import dev.inmo.tgbotapi.types.RawChatId
 import dev.inmo.tgbotapi.types.message.HTMLParseMode
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
-import java.time.Duration
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.expectSuccess
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.launch
 
 const val FEED = "https://forum.proxmox.com/forums/announcements.7/index.rss"
 
-private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).followRedirects(HttpClient.Redirect.NORMAL).build()
+private val http = HttpClient(OkHttp) {
+    install(HttpTimeout) { requestTimeoutMillis = 30_000 }
+}
 
 private fun env(name: String) = System.getenv(name)?.takeIf { it.isNotBlank() }
 
@@ -36,13 +41,10 @@ fun message(r: Release): String = buildString {
     append("<a href=\"").append(html(r.item.link)).append("\">Announcement</a>")
 }
 
-fun fetchFeed(): String {
-    val req = HttpRequest.newBuilder(URI(FEED)).timeout(Duration.ofSeconds(30))
-        .header("User-Agent", "proxmox-release-bot").GET().build()
-    val resp = http.send(req, HttpResponse.BodyHandlers.ofString())
-    check(resp.statusCode() == 200) { "feed ${resp.statusCode()}" }
-    return resp.body()
-}
+suspend fun fetchFeed(): String = http.get(FEED) {
+    header(HttpHeaders.UserAgent, "proxmox-release-bot")
+    expectSuccess = true
+}.bodyAsText()
 
 class Poller(
     private val bot: TelegramBot,
