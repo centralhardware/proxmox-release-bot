@@ -95,11 +95,18 @@ class Poller(
      */
     private suspend fun pollRepo(product: Product, topic: Long, announced: Set<Pair<Product, String>>) {
         val p = product.repoPackage
-        val latest = latestVersion(fetchText(packagesUrl(p, codename)), p.pkg) ?: return
+        val latest = latestVersion(fetchText(packagesUrl(p, codename)), p.pkg)
+        if (latest == null) {
+            KSLog.warning("repo ${p.repo}: ${p.pkg} not found")
+            return
+        }
         val known = store.version(product)
-        if (known != null && compareVersions(latest, known) <= 0) return
+        if (known != null && compareVersions(latest, known) <= 0) {
+            KSLog.info("repo $product: ${p.pkg} $latest, no change")
+            return
+        }
         when {
-            known == null -> {}
+            known == null -> KSLog.info("repo $product: ${p.pkg} $latest, first sighting stored")
             (product to normalizeVersion(latest)) in announced ->
                 KSLog.info("$product package $latest is in the forum feed: posted from there")
             isMinorRelease(latest) -> {
@@ -115,6 +122,7 @@ class Poller(
     }
 
     private suspend fun pollFeed(items: List<Item>) {
+        KSLog.info("feed: ${items.size} posts, ${items.count { !store.has(it.guid) }} new")
         if (store.isEmpty()) {
             // first run: everything already in the feed is history, not news
             items.forEach { store.add(it, posted = false) }
