@@ -24,3 +24,7 @@ On its first start it marks everything already in the feed as seen, so it posts 
 | `DB_FILE` | SQLite file of handled posts, `/data/bot.db` in the image: bind-mount a host folder on `/data` |
 
 A product with no topic set is skipped.
+
+## License
+
+AGPL-3.0, see [LICENSE](LICENSE).
