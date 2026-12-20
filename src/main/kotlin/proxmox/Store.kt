@@ -8,7 +8,6 @@ import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
 import org.jetbrains.exposed.v1.jdbc.selectAll
-import org.jetbrains.exposed.v1.jdbc.upsert
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 /** Announcements already handled (posted or skipped), by feed guid. */
@@ -20,18 +19,11 @@ object Seen : Table("seen") {
     override val primaryKey = PrimaryKey(guid)
 }
 
-/** The last package version seen in the apt repo, per product. */
-object Versions : Table("versions") {
-    val product = text("product")
-    val version = text("version")
-    override val primaryKey = PrimaryKey(product)
-}
-
 class Store(path: String) {
     private val db = Database.connect("jdbc:sqlite:$path", driver = "org.sqlite.JDBC")
 
     init {
-        transaction(db) { SchemaUtils.create(Seen, Versions) }
+        transaction(db) { SchemaUtils.create(Seen) }
     }
 
     fun isEmpty(): Boolean = transaction(db) { Seen.selectAll().limit(1).empty() }
@@ -44,19 +36,6 @@ class Store(path: String) {
                 it[guid] = item.guid
                 it[title] = item.title
                 it[Seen.posted] = posted
-            }
-        }
-    }
-
-    fun version(product: Product): String? = transaction(db) {
-        Versions.selectAll().where { Versions.product eq product.name }.firstOrNull()?.get(Versions.version)
-    }
-
-    fun setVersion(product: Product, version: String) {
-        transaction(db) {
-            Versions.upsert {
-                it[Versions.product] = product.name
-                it[Versions.version] = version
             }
         }
     }

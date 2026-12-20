@@ -18,17 +18,7 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.get
-import io.ktor.client.plugins.timeout
 import io.ktor.client.request.header
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import java.time.format.DateTimeFormatter
@@ -56,56 +46,6 @@ suspend fun fetchFeed(): String = fetchText(FEED)
 /** #PBS, #PVE, …: the env suffix doubles as the hashtag. */
 val Product.tag get() = "#" + env.removePrefix("TOPIC_")
 
-const val MAX_ITEMS = 15
-const val MAX_ITEMS_CHARS = 3000
-
-fun packageMessage(
-    product: Product,
-    version: String,
-    changelog: String,
-    items: List<String> = emptyList(),
-    tldr: String? = null,
-): String =
-    buildString {
-        append("<b>${html(product.title)} ${html(version)}</b>\n\n")
-        tldr?.takeIf { it.isNotBlank() }?.let { append("<b>TL;DR:</b> ").append(html(it.trim())).append("\n\n") }
-        if (items.isNotEmpty()) {
-            val shown = mutableListOf<String>()
-            var len = 0
-            for (item in items.take(MAX_ITEMS)) {
-                if (shown.isNotEmpty() && len + item.length > MAX_ITEMS_CHARS) break
-                shown += item; len += item.length
-            }
-            append("<blockquote expandable>")
-            append(shown.joinToString("\n") { "• " + html(it) })
-            if (shown.size < items.size) append("\n…and ${items.size - shown.size} more")
-            append("</blockquote>\n")
-        }
-        append("<a href=\"${html(changelog)}\">Changelog</a>\n").append(product.tag)
-    }
-
-/** One-sentence summary from the claude-tldr service (TLDR_URL), or null when it is not set or fails. */
-suspend fun tldr(title: String, items: List<String>): String? {
-    val url = env("TLDR_URL") ?: return null
-    if (items.isEmpty()) return null
-    return try {
-        val body = buildJsonObject {
-            put("title", title)
-            put("text", items.joinToString("\n") { "* $it" }.take(20_000))
-        }
-        val response = http.post(url.trimEnd('/') + "/tldr") {
-            contentType(ContentType.Application.Json)
-            setBody(body.toString())
-            timeout { requestTimeoutMillis = 120_000 }
-            expectSuccess = true
-        }.bodyAsText()
-        Json.parseToJsonElement(response).jsonObject["text"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
-    } catch (e: Exception) {
-        KSLog.warning("tldr failed", e)
-        null
-    }
-}
-
 suspend fun fetchText(url: String): String = http.get(url) {
     header(HttpHeaders.UserAgent, "proxmox-release-bot")
     expectSuccess = true
@@ -116,7 +56,6 @@ class Poller(
     private val chat: ChatId,
     private val topics: Map<Product, Long>,
     private val store: Store,
-    private val codename: String,
 ) {
     private suspend fun send(topic: Long, text: String) = bot.sendTextMessage(
         chat,
@@ -127,64 +66,11 @@ class Poller(
     )
 
     suspend fun poll() {
-        val items = try {
-            parseFeed(fetchFeed()).also { pollFeed(it) }
+        try {
+            pollFeed(parseFeed(fetchFeed()))
         } catch (e: Exception) {
             KSLog.warning("feed poll failed", e)
-            return // without the feed, a repo version cannot be checked against its announcement
         }
-        val announced = items.mapNotNull(::classify).map { it.product to normalizeVersion(it.version) }.toSet()
-        // one product failing (repo down, package renamed) must not stop the others
-        for ((product, topic) in topics) {
-            try {
-                pollRepo(product, topic, announced)
-            } catch (e: Exception) {
-                KSLog.warning("repo poll failed for $product", e)
-            }
-        }
-    }
-
-    /**
-     * Every new package version in the product's apt repo, e.g. pve-manager 9.3.1. The first sighting is only stored.
-     * A version the forum announces (it is in the feed) is left to that post; a minor release (9.4.0) not in the
-     * feed yet is not stored, so it is checked again until its announcement shows up.
-     */
-    private suspend fun pollRepo(product: Product, topic: Long, announced: Set<Pair<Product, String>>) {
-        val p = product.repoPackage
-        val index = fetchText(packagesUrl(p, codename))
-        val latest = latestVersion(index, p.pkg)
-        if (latest == null) {
-            KSLog.warning("repo ${p.repo}: ${p.pkg} not found")
-            return
-        }
-        val known = store.version(product)
-        if (known != null && compareVersions(latest, known) <= 0) {
-            KSLog.info("repo $product: ${p.pkg} $latest, no change")
-            return
-        }
-        when {
-            known == null -> KSLog.info("repo $product: ${p.pkg} $latest, first sighting stored")
-            (product to normalizeVersion(latest)) in announced ->
-                KSLog.info("$product package $latest is in the forum feed: posted from there")
-            isMinorRelease(latest) -> {
-                KSLog.info("$product package $latest: waiting for its forum announcement")
-                return
-            }
-            else -> {
-                val (source, sourceVersion) = sourceOf(index, p.pkg, latest)
-                val url = changelogUrl(p, codename, source, sourceVersion)
-                val items = try {
-                    changelogItems(fetchText(url), known)
-                } catch (e: Exception) {
-                    KSLog.warning("changelog fetch failed: $url", e)
-                    emptyList()
-                }
-                val summary = tldr("${product.title} $latest", items)
-                send(topic, packageMessage(product, latest, changelogPage(source), items, summary))
-                KSLog.info("posted $product package $latest (was $known)")
-            }
-        }
-        store.setVersion(product, latest)
     }
 
     private suspend fun pollFeed(items: List<Item>) {
@@ -215,12 +101,11 @@ suspend fun main() {
     val topics = Product.entries.mapNotNull { p -> env(p.env)?.let { p to it.toLong() } }.toMap()
     // krontab format: seconds minutes hours days months
     val schedule = env("POLL_CRON") ?: "0 /5 * * *"
-    val codename = env("DEBIAN_CODENAME") ?: "trixie"
     val store = Store(env("DB_FILE") ?: "bot.db")
 
     longPolling("proxmox-release-bot") {
         KSLog.info("topics: ${topics.entries.joinToString { "${it.key}=${it.value}" }}; schedule '$schedule'")
-        val poller = Poller(this, chat, topics, store, codename)
+        val poller = Poller(this, chat, topics, store)
         launch {
             // once at startup, then on the schedule
             try {
