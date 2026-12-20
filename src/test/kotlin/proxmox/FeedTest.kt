@@ -77,20 +77,10 @@ Here are the highlights:<br />
     @Test fun messageFoldsDetails() {
         val r = release("Proxmox Backup Server 4.2 released!")!!
         val m = message(r, Details("https://rn", null, listOf("Debian 13 & kernel 7"), listOf(Highlight("S3 <sync>", listOf("fast")))))
-        assertTrue("<blockquote expandable>• Debian 13 &amp; kernel 7</blockquote>\n<blockquote expandable><b>S3 &lt;sync&gt;</b>\n– fast</blockquote>\n" in m, m)
+        assertTrue("<blockquote expandable>• Debian 13 &amp; kernel 7</blockquote>\n<blockquote expandable>• S3 &lt;sync&gt;</blockquote>\n" in m, m)
         assertTrue("<a href=\"https://rn\">Release notes</a> · <a href=\"" in m, m)
         assertTrue("Press release" !in m, m)
         assertTrue(m.endsWith("Announcement</a>\n#PBS"), m)
-    }
-
-    @Test fun longHighlightsContinue() {
-        val r = release("Proxmox Backup Server 4.2 released!")!!
-        val many = (1..20).map { Highlight("h$it", listOf("x".repeat(400))) }
-        val ms = messages(r, Details(versions = listOf("v"), highlights = many))
-        assertTrue(ms.size > 1)
-        assertTrue(ms.all { it.replace(Regex("<[^>]+>"), "").length <= 4096 })
-        assertTrue(ms.first().endsWith("#PBS"))
-        assertEquals(20, ms.sumOf { Regex("<b>h\\d+</b>").findAll(it).count() })
     }
 
     @Test fun roadmapSection() {

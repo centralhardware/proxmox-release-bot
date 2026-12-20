@@ -43,24 +43,16 @@ data class Details(
     val upgradeGuide: String? = null,
 )
 
-const val MAX_MESSAGE = 4000 // Telegram allows 4096 characters of text, markup not counted
+private fun folded(lines: List<String>) = "<blockquote expandable>" + lines.joinToString("\n") { "• " + html(it) } + "</blockquote>\n"
 
-private fun visible(s: String) = s.replace(Regex("<[^>]+>"), "").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").length
-
-private fun highlightHtml(h: Highlight) = buildString {
-    append("<b>").append(html(h.title)).append("</b>")
-    h.details.forEach { append("\n– ").append(html(it)) }
-}
-
-private fun folded(lines: List<String>, sep: String) = "<blockquote expandable>" + lines.joinToString(sep) + "</blockquote>\n"
-
-/** The release post, and continuation messages when the highlights do not fit into one. */
-fun messages(r: Release, d: Details = Details()): List<String> {
-    val head = buildString {
-        append("<b>").append(html(r.product.title)).append(' ').append(html(r.version)).append("</b>\n")
-        append(r.item.published.format(DateTimeFormatter.ofPattern("d MMM yyyy"))).append("\n\n")
-        if (d.versions.isNotEmpty()) append(folded(d.versions.map { "• " + html(it) }, "\n"))
-        else if (d.highlights.isEmpty()) summary(r.item.html).takeIf { it.isNotEmpty() }?.let { append(html(it)).append("\n\n") }
+fun message(r: Release, d: Details = Details()): String = buildString {
+    append("<b>").append(html(r.product.title)).append(' ').append(html(r.version)).append("</b>\n")
+    append(r.item.published.format(DateTimeFormatter.ofPattern("d MMM yyyy"))).append("\n\n")
+    // two folded blocks: the component versions, then the highlights' headlines
+    if (d.versions.isNotEmpty()) append(folded(d.versions))
+    if (d.highlights.isNotEmpty()) append(folded(d.highlights.map { it.title }))
+    if (d.versions.isEmpty() && d.highlights.isEmpty()) {
+        summary(r.item.html).takeIf { it.isNotEmpty() }?.let { append(html(it)).append("\n\n") }
     }
     val refs = listOfNotNull(
         d.releaseNotes?.let { "Release notes" to it },
@@ -68,28 +60,9 @@ fun messages(r: Release, d: Details = Details()): List<String> {
         d.upgradeGuide?.let { "Upgrade guide" to it },
         "Announcement" to r.item.link,
     )
-    val foot = refs.joinToString(" · ") { (name, url) -> "<a href=\"${html(url)}\">$name</a>" } + "\n" + r.product.tag
-
-    // the highlights go into folded blocks, as many per message as fit
-    val chunks = mutableListOf<MutableList<String>>()
-    var budget = MAX_MESSAGE - visible(head) - visible(foot)
-    for (h in d.highlights.map(::highlightHtml)) {
-        val size = visible(h) + 2
-        if (chunks.isEmpty() || size > budget) { chunks += mutableListOf<String>(); if (chunks.size > 1) budget = MAX_MESSAGE }
-        chunks.last() += h; budget -= size
-    }
-    if (chunks.isEmpty()) return listOf(head + foot)
-    return chunks.mapIndexed { i, c ->
-        val block = folded(c, "\n\n")
-        when {
-            chunks.size == 1 -> head + block + foot
-            i == 0 -> head + block + foot
-            else -> block.removeSuffix("\n")
-        }
-    }
+    append(refs.joinToString(" · ") { (name, url) -> "<a href=\"${html(url)}\">$name</a>" }).append('\n')
+    append(r.product.tag)
 }
-
-fun message(r: Release, d: Details = Details()): String = messages(r, d).first()
 
 suspend fun fetchFeed(): String = fetchText(FEED)
 
@@ -159,7 +132,7 @@ class Poller(
                     upgradeGuide = post?.let { upgradeGuide(it, release.version) },
                     highlights = notes?.highlights?.takeIf { it.isNotEmpty() } ?: post?.let { highlights(it).map(::Highlight) }.orEmpty(),
                 )
-                for (text in messages(release, details)) send(topic, text)
+                send(topic, message(release, details))
                 KSLog.info("posted ${release.product} ${release.version}")
             } else {
                 KSLog.info("skipped: ${item.title}")
