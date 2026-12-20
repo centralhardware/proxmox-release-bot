@@ -65,20 +65,29 @@ fun packageMessage(
     changelog: String,
     items: List<String> = emptyList(),
     tldr: String? = null,
+    entries: List<ChangelogEntry> = emptyList(),
 ): String =
     buildString {
         append("<b>${html(product.title)} ${html(version)}</b>\n\n")
         tldr?.takeIf { it.isNotBlank() }?.let { append("<b>TL;DR:</b> ").append(html(it.trim())).append("\n\n") }
-        if (items.isNotEmpty()) {
-            val shown = mutableListOf<String>()
+        // several versions since the last post: label each one's items with its version
+        val groups = if (entries.size > 1) entries.map { it.version to it.items } else listOf(null to items)
+        val total = groups.sumOf { it.second.size }
+        if (total > 0) {
+            val lines = mutableListOf<String>()
+            var shown = 0
             var len = 0
-            for (item in items.take(MAX_ITEMS)) {
-                if (shown.isNotEmpty() && len + item.length > MAX_ITEMS_CHARS) break
-                shown += item; len += item.length
+            loop@ for ((v, its) in groups) {
+                var header = v?.let { "<b>${html(it)}</b>" }
+                for (item in its) {
+                    if (shown >= MAX_ITEMS || (shown > 0 && len + item.length > MAX_ITEMS_CHARS)) break@loop
+                    header?.let { lines += it; header = null }
+                    lines += "• " + html(item); shown++; len += item.length
+                }
             }
             append("<blockquote expandable>")
-            append(shown.joinToString("\n") { "• " + html(it) })
-            if (shown.size < items.size) append("\n…and ${items.size - shown.size} more")
+            append(lines.joinToString("\n"))
+            if (shown < total) append("\n…and ${total - shown} more")
             append("</blockquote>\n")
         }
         append("<a href=\"${html(changelog)}\">Changelog</a>\n").append(product.tag)
@@ -173,14 +182,16 @@ class Poller(
             else -> {
                 val (source, sourceVersion) = sourceOf(index, p.pkg, latest)
                 val url = changelogUrl(p, codename, source, sourceVersion)
-                val items = try {
-                    changelogItems(fetchText(url), known)
+                // only entries newer than the last posted version; several are labelled per version
+                val entries = try {
+                    changelogEntries(fetchText(url), known)
                 } catch (e: Exception) {
                     KSLog.warning("changelog fetch failed: $url", e)
                     emptyList()
                 }
+                val items = entries.flatMap { it.items }
                 val summary = tldr("${product.title} $latest", items)
-                send(topic, packageMessage(product, latest, changelogPage(source), items, summary))
+                send(topic, packageMessage(product, latest, changelogPage(source), items, summary, entries))
                 KSLog.info("posted $product package $latest (was $known)")
             }
         }

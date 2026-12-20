@@ -69,11 +69,18 @@ fun changelogUrl(p: RepoPackage, codename: String, source: String, version: Stri
 fun changelogPage(source: String) =
     "https://git.proxmox.com/?p=${source.removePrefix("rust-")}.git;a=blob;f=debian/changelog;hb=HEAD"
 
+/** One debian/changelog entry: its version and bullet items. */
+data class ChangelogEntry(val version: String, val items: List<String>)
+
 /** The bullet items of every changelog entry newer than [since] (all of the top entry if [since] is null). */
-fun changelogItems(changelog: String, since: String?): List<String> {
-    val items = mutableListOf<String>()
+fun changelogItems(changelog: String, since: String?): List<String> = changelogEntries(changelog, since).flatMap { it.items }
+
+/** Every changelog entry newer than [since], newest first (only the top entry if [since] is null). */
+fun changelogEntries(changelog: String, since: String?): List<ChangelogEntry> {
+    val entries = mutableListOf<ChangelogEntry>()
+    var items = mutableListOf<String>()
     var include = false
-    var entries = 0
+    var count = 0
     var current: StringBuilder? = null
     fun flush() { current?.let { items += it.toString() }; current = null }
     for (line in changelog.lines()) {
@@ -82,8 +89,9 @@ fun changelogItems(changelog: String, since: String?): List<String> {
             header != null -> {
                 flush()
                 val v = header.groupValues[1]
-                entries++
-                include = if (since == null) entries == 1 else compareVersions(v, since) > 0
+                count++
+                include = if (since == null) count == 1 else compareVersions(v, since) > 0
+                if (include) { items = mutableListOf(); entries += ChangelogEntry(v, items) }
             }
             !include -> {}
             line.startsWith(" -- ") -> flush()
@@ -93,5 +101,5 @@ fun changelogItems(changelog: String, since: String?): List<String> {
         }
     }
     flush()
-    return items
+    return entries.filter { it.items.isNotEmpty() }
 }

@@ -129,4 +129,33 @@ class RepoTest {
         assertTrue("<blockquote expandable>• a &lt;b&gt;</blockquote>" in m)
         assertTrue(m.endsWith("<a href=\"https://x/c?a=1&amp;b\">Changelog</a>\n#PBS"))
     }
+
+    @Test fun changelogEntriesScopedAndLabelled() {
+        val cl = """rust-proxmox-backup (4.2.16-2) trixie; urgency=medium
+
+  * revert runtime libzstd dependency bump
+
+ -- Proxmox Support Team <support@proxmox.com>  Wed, 16 Dec 2026 14:12:19 +0100
+
+rust-proxmox-backup (4.2.16-1) trixie; urgency=medium
+
+  * fix #8502: a
+  * update to proxmox-shared-cache 1.0.1
+
+ -- Proxmox Support Team <support@proxmox.com>  Wed, 16 Dec 2026 11:49:21 +0100
+
+rust-proxmox-backup (4.2.15-1) trixie; urgency=medium
+
+  * old
+
+ -- Proxmox Support Team <support@proxmox.com>  Mon, 14 Dec 2026 10:00:00 +0100
+"""
+        assertEquals(listOf(ChangelogEntry("4.2.16-2", listOf("revert runtime libzstd dependency bump"))), changelogEntries(cl, "4.2.16-1"))
+        val both = changelogEntries(cl, "4.2.15-1")
+        assertEquals(listOf("4.2.16-2", "4.2.16-1"), both.map { it.version })
+        val m = packageMessage(Product.BACKUP, "4.2.16-2", "https://x", both.flatMap { it.items }, null, both)
+        assertTrue("<blockquote expandable><b>4.2.16-2</b>\n• revert runtime libzstd dependency bump\n<b>4.2.16-1</b>\n• fix #8502: a" in m)
+        val one = changelogEntries(cl, "4.2.16-1")
+        assertTrue("<b>4.2.16-2</b>" !in packageMessage(Product.BACKUP, "4.2.16-2", "https://x", one.flatMap { it.items }, null, one).substringAfter("</b>"))
+    }
 }
