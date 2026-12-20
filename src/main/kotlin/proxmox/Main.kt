@@ -67,9 +67,7 @@ fun packageMessage(
     tldr: String? = null,
 ): String =
     buildString {
-        val p = product.repoPackage
-        append("<b>${html(product.title)} ${html(version)}</b>\n")
-        append("New <code>${html(p.pkg)}</code> in the no-subscription repository.\n\n")
+        append("<b>${html(product.title)} ${html(version)}</b>\n\n")
         tldr?.takeIf { it.isNotBlank() }?.let { append("<b>TL;DR:</b> ").append(html(it.trim())).append("\n\n") }
         if (items.isNotEmpty()) {
             val shown = mutableListOf<String>()
