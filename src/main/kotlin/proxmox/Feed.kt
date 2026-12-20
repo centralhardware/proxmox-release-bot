@@ -64,3 +64,43 @@ fun summary(html: String, max: Int = 600): String {
     val first = paragraphs.drop(1).firstOrNull() ?: paragraphs.firstOrNull().orEmpty()
     return if (first.length <= max) first else first.take(max).substringBeforeLast(' ') + "…"
 }
+
+/** The first post of a forum thread: its HTML body, without the replies. */
+fun firstPost(page: String): String? =
+    Regex("""<div class="bbWrapper">(.*?)</div>\s*<div class="js-selectToQuote""", RegexOption.DOT_MATCHES_ALL)
+        .find(page)?.groupValues?.get(1)
+
+/** The URL under a bold label such as "Release notes" or "Press release" in an announcement post. */
+fun labelledLink(post: String, label: String): String? =
+    Regex("""<b>\s*${Regex.escape(label)}\s*</b>\s*(?:<br\s*/?>\s*)*<a href="([^"]+)"""", RegexOption.IGNORE_CASE)
+        .find(post)?.groupValues?.get(1)?.replace("&amp;", "&")
+
+private fun plain(html: String) = html
+    .replace(Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE), "\n")
+    .replace(Regex("<[^>]+>"), "")
+    .replace("&quot;", "\"").replace("&#039;", "'").replace("&apos;", "'")
+    .replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ").replace("&amp;", "&")
+    .trim()
+
+/** The announcement's highlights: the bullet list before its link list. */
+fun highlights(post: String): List<String> =
+    Regex("""<li[^>]*>(.*?)</li>""", RegexOption.DOT_MATCHES_ALL)
+        .findAll(post.substringBefore("<b>Release notes</b>"))
+        .map { plain(it.groupValues[1]).replace(Regex("""\s+"""), " ") }
+        .filter { it.isNotEmpty() && !it.equals("and much more", ignoreCase = true) }
+        .toList()
+
+/** The paragraph naming the base versions, e.g. "… based on Debian 13.8 "Trixie" and includes Linux kernel 7.0 …". */
+fun baseVersions(post: String): String? =
+    plain(post.substringBefore("<b>Release notes</b>")).split(Regex("""\n\s*\n"""))
+        .map { it.trim().replace(Regex("""\s+"""), " ") }
+        .firstOrNull { Regex("""\bbased on\b""", RegexOption.IGNORE_CASE).containsMatchIn(it) }
+
+/** For a new major version (9.0): the post's link to the upgrade guide from the previous major, e.g. .../Upgrade_from_8_to_9. */
+fun upgradeGuide(post: String, version: String): String? {
+    val parts = version.split('.')
+    if (parts.drop(1).any { it != "0" }) return null
+    val major = parts[0]
+    return Regex("""href="([^"]*Upgrade_from_\d+(?:\.x)?_to_${Regex.escape(major)}(?:\.0)?)"""", RegexOption.IGNORE_CASE)
+        .find(post)?.groupValues?.get(1)?.replace("&amp;", "&")
+}
