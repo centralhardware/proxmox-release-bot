@@ -18,7 +18,17 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.get
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import java.time.format.DateTimeFormatter
@@ -34,11 +44,43 @@ private fun env(name: String) = System.getenv(name)?.takeIf { it.isNotBlank() }
 
 fun html(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
-fun message(r: Release): String = buildString {
+/** Links found in the announcement thread's first post. */
+data class Links(val releaseNotes: String? = null, val pressRelease: String? = null)
+
+fun message(r: Release, tldr: String? = null, links: Links = Links()): String = buildString {
     append("<b>").append(html(r.product.title)).append(' ').append(html(r.version)).append("</b>\n")
     append(r.item.published.format(DateTimeFormatter.ofPattern("d MMM yyyy"))).append("\n\n")
-    summary(r.item.html).takeIf { it.isNotEmpty() }?.let { append(html(it)).append("\n\n") }
-    append("<a href=\"").append(html(r.item.link)).append("\">Announcement</a>\n").append(r.product.tag)
+    if (!tldr.isNullOrBlank()) append("<b>TL;DR:</b> ").append(html(tldr.trim())).append("\n\n")
+    else summary(r.item.html).takeIf { it.isNotEmpty() }?.let { append(html(it)).append("\n\n") }
+    val refs = listOfNotNull(
+        links.releaseNotes?.let { "Release notes" to it },
+        links.pressRelease?.let { "Press release" to it },
+        "Announcement" to r.item.link,
+    )
+    append(refs.joinToString(" · ") { (name, url) -> "<a href=\"${html(url)}\">$name</a>" }).append('\n')
+    append(r.product.tag)
+}
+
+/** One-sentence summary from the claude-tldr service (TLDR_URL), or null when it is not set or fails. */
+suspend fun tldr(title: String, text: String): String? {
+    val url = env("TLDR_URL") ?: return null
+    if (text.isBlank()) return null
+    return try {
+        val body = buildJsonObject {
+            put("title", title)
+            put("text", text.take(20_000))
+        }
+        val response = http.post(url.trimEnd('/') + "/tldr") {
+            contentType(ContentType.Application.Json)
+            setBody(body.toString())
+            timeout { requestTimeoutMillis = 120_000 }
+            expectSuccess = true
+        }.bodyAsText()
+        Json.parseToJsonElement(response).jsonObject["text"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
+    } catch (e: Exception) {
+        KSLog.warning("tldr failed", e)
+        null
+    }
 }
 
 suspend fun fetchFeed(): String = fetchText(FEED)
@@ -85,7 +127,16 @@ class Poller(
             val release = classify(item)
             val topic = release?.let { topics[it.product] }
             if (release != null && topic != null) {
-                send(topic, message(release))
+                // the feed truncates the post: read the thread for the full highlights and its links
+                val post = try {
+                    firstPost(fetchText(item.link))
+                } catch (e: Exception) {
+                    KSLog.warning("thread fetch failed: ${item.link}", e)
+                    null
+                }
+                val links = post?.let { Links(labelledLink(it, "Release notes"), labelledLink(it, "Press release")) } ?: Links()
+                val summary = tldr("${release.product.title} ${release.version}", post?.let(::changesText) ?: summary(item.html))
+                send(topic, message(release, summary, links))
                 KSLog.info("posted ${release.product} ${release.version}")
             } else {
                 KSLog.info("skipped: ${item.title}")

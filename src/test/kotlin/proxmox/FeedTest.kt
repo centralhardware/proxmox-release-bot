@@ -46,4 +46,38 @@ class FeedTest {
         assertTrue(m.startsWith("<b>Proxmox Backup Server 4.2</b>"), m)
         assertTrue(m.contains("x &lt;y&gt; &amp; z"), m)
     }
+
+    private val post = """<div class="bbWrapper">We are excited to announce 9.3! Focus on SAN.<br />
+<br />
+Here are the highlights:<br />
+<ul><li>HA maintenance mode via GUI</li><li>Unique guest identities</li></ul>Bugfixes.<br />
+<br />
+<b>Release notes</b><br />
+<a href="https://pve.proxmox.com/wiki/Roadmap" target="_blank">https://pve.proxmox.com/wiki/Roadmap</a><br />
+<br />
+<b>Press release</b><br />
+<a href="https://www.proxmox.com/en/press?a=1&amp;b=2" target="_blank">x</a><br />
+</div>
+<div class="js-selectToQuoteEnd"></div><div class="bbWrapper">reply</div>
+<div class="js-selectToQuote"></div>"""
+
+    @Test fun announcementLinksAndChanges() {
+        val p = firstPost(post)!!
+        assertTrue("reply" !in p)
+        assertEquals("https://pve.proxmox.com/wiki/Roadmap", labelledLink(p, "Release notes"))
+        assertEquals("https://www.proxmox.com/en/press?a=1&b=2", labelledLink(p, "Press release"))
+        assertEquals(null, labelledLink(p, "Video tutorial"))
+        val t = changesText(p)
+        assertTrue("* HA maintenance mode via GUI" in t, t)
+        assertTrue("Roadmap" !in t, t)
+    }
+
+    @Test fun messageWithTldrAndLinks() {
+        val r = release("Proxmox Backup Server 4.2 released!")!!
+        val m = message(r, "Adds S3 & more", Links("https://rn", null))
+        assertTrue("<b>TL;DR:</b> Adds S3 &amp; more\n\n" in m, m)
+        assertTrue("<a href=\"https://rn\">Release notes</a> · <a href=\"" in m, m)
+        assertTrue("Press release" !in m, m)
+        assertTrue(m.endsWith("Announcement</a>\n#PBS"), m)
+    }
 }

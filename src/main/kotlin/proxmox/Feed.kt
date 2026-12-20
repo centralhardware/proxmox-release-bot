@@ -64,3 +64,25 @@ fun summary(html: String, max: Int = 600): String {
     val first = paragraphs.drop(1).firstOrNull() ?: paragraphs.firstOrNull().orEmpty()
     return if (first.length <= max) first else first.take(max).substringBeforeLast(' ') + "…"
 }
+
+/** The first post of a forum thread: its HTML body, without the replies. */
+fun firstPost(page: String): String? =
+    Regex("""<div class="bbWrapper">(.*?)</div>\s*<div class="js-selectToQuote""", RegexOption.DOT_MATCHES_ALL)
+        .find(page)?.groupValues?.get(1)
+
+/** The URL under a bold label such as "Release notes" or "Press release" in an announcement post. */
+fun labelledLink(post: String, label: String): String? =
+    Regex("""<b>\s*${Regex.escape(label)}\s*</b>\s*(?:<br\s*/?>\s*)*<a href="([^"]+)"""", RegexOption.IGNORE_CASE)
+        .find(post)?.groupValues?.get(1)?.replace("&amp;", "&")
+
+/** The post as plain text up to its link list ("Release notes"): the intro and the highlights, for the TL;DR. */
+fun changesText(post: String): String {
+    val head = post.substringBefore("<b>Release notes</b>")
+    return head
+        .replace(Regex("""<li[^>]*>""", RegexOption.IGNORE_CASE), "\n* ")
+        .replace(Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE), "\n")
+        .replace(Regex("<[^>]+>"), "")
+        .replace("&quot;", "\"").replace("&#039;", "'").replace("&apos;", "'")
+        .replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ").replace("&amp;", "&")
+        .lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+}

@@ -18,6 +18,7 @@ On its first start it marks everything already in the feed as seen, so it posts 
 | `TOPIC_PMG` | Topic id for Proxmox Mail Gateway |
 | `TOPIC_PDM` | Topic id for Proxmox Datacenter Manager |
 | `TOPIC_POM` | Topic id for Proxmox Offline Mirror |
+| `TLDR_URL` | Optional claude-tldr service (e.g. `http://10.168.0.55:8789`) for a one-line TL;DR of the release |
 | `POLL_CRON` | [krontab](https://github.com/InsanusMokrassar/krontab) schedule (sec min hour day month), default `0 /5 * * *` |
 | `DB_FILE` | SQLite file of handled posts, `/data/bot.db` in the image: bind-mount a host folder on `/data` |
 
