@@ -38,10 +38,13 @@ fun message(r: Release): String = buildString {
     append("<b>").append(html(r.product.title)).append(' ').append(html(r.version)).append("</b>\n")
     append(r.item.published.format(DateTimeFormatter.ofPattern("d MMM yyyy"))).append("\n\n")
     summary(r.item.html).takeIf { it.isNotEmpty() }?.let { append(html(it)).append("\n\n") }
-    append("<a href=\"").append(html(r.item.link)).append("\">Announcement</a>")
+    append("<a href=\"").append(html(r.item.link)).append("\">Announcement</a>\n").append(r.product.tag)
 }
 
 suspend fun fetchFeed(): String = fetchText(FEED)
+
+/** #PBS, #PVE, …: the env suffix doubles as the hashtag. */
+val Product.tag get() = "#" + env.removePrefix("TOPIC_")
 
 const val MAX_ITEMS = 15
 const val MAX_ITEMS_CHARS = 3000
@@ -63,7 +66,7 @@ fun packageMessage(product: Product, version: String, changelog: String, items: 
             if (shown.size < items.size) append("\n…and ${items.size - shown.size} more")
             append("</blockquote>\n")
         }
-        append("<a href=\"${html(changelog)}\">Changelog</a>")
+        append("<a href=\"${html(changelog)}\">Changelog</a>\n").append(product.tag)
     }
 
 suspend fun fetchText(url: String): String = http.get(url) {

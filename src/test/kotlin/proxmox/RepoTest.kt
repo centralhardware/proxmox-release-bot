@@ -115,6 +115,6 @@ class RepoTest {
     @Test fun messageFoldsItems() {
         val m = packageMessage(Product.BACKUP, "4.2.9-1", "https://x/c?a=1&b", listOf("a <b>"))
         assertTrue("<blockquote expandable>• a &lt;b&gt;</blockquote>" in m)
-        assertTrue(m.endsWith("<a href=\"https://x/c?a=1&amp;b\">Changelog</a>"))
+        assertTrue(m.endsWith("<a href=\"https://x/c?a=1&amp;b\">Changelog</a>\n#PBS"))
     }
 }
