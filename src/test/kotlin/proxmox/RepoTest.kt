@@ -112,6 +112,18 @@ class RepoTest {
         assertEquals(emptyList(), changelogItems(changelog, "4.2.9-1"))
     }
 
+    @Test fun changelogPageStripsRustPrefix() {
+        assertEquals(
+            "https://git.proxmox.com/?p=proxmox-backup.git;a=blob;f=debian/changelog;hb=HEAD",
+            changelogPage("rust-proxmox-backup"),
+        )
+    }
+
+    @Test fun messageHasTldr() {
+        val m = packageMessage(Product.MAIL, "9.1.11", "https://x", listOf("a"), "Hardens & fixes")
+        assertTrue("<b>TL;DR:</b> Hardens &amp; fixes\n\n<blockquote" in m)
+    }
+
     @Test fun messageFoldsItems() {
         val m = packageMessage(Product.BACKUP, "4.2.9-1", "https://x/c?a=1&b", listOf("a <b>"))
         assertTrue("<blockquote expandable>• a &lt;b&gt;</blockquote>" in m)

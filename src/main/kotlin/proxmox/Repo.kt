@@ -65,6 +65,10 @@ fun changelogUrl(p: RepoPackage, codename: String, source: String, version: Stri
         "${p.repo}-no-subscription/$dir/$source/${source}_$v.changelog"
 }
 
+/** The package's debian/changelog on git.proxmox.com, which a browser shows (the CDN file downloads instead). */
+fun changelogPage(source: String) =
+    "https://git.proxmox.com/?p=${source.removePrefix("rust-")}.git;a=blob;f=debian/changelog;hb=HEAD"
+
 /** The bullet items of every changelog entry newer than [since] (all of the top entry if [since] is null). */
 fun changelogItems(changelog: String, since: String?): List<String> {
     val items = mutableListOf<String>()

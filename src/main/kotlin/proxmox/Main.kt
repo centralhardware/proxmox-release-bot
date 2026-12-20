@@ -18,7 +18,17 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.get
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import java.time.format.DateTimeFormatter
@@ -49,11 +59,18 @@ val Product.tag get() = "#" + env.removePrefix("TOPIC_")
 const val MAX_ITEMS = 15
 const val MAX_ITEMS_CHARS = 3000
 
-fun packageMessage(product: Product, version: String, changelog: String, items: List<String> = emptyList()): String =
+fun packageMessage(
+    product: Product,
+    version: String,
+    changelog: String,
+    items: List<String> = emptyList(),
+    tldr: String? = null,
+): String =
     buildString {
         val p = product.repoPackage
         append("<b>${html(product.title)} ${html(version)}</b>\n")
         append("New <code>${html(p.pkg)}</code> in the no-subscription repository.\n\n")
+        tldr?.takeIf { it.isNotBlank() }?.let { append("<b>TL;DR:</b> ").append(html(it.trim())).append("\n\n") }
         if (items.isNotEmpty()) {
             val shown = mutableListOf<String>()
             var len = 0
@@ -68,6 +85,28 @@ fun packageMessage(product: Product, version: String, changelog: String, items: 
         }
         append("<a href=\"${html(changelog)}\">Changelog</a>\n").append(product.tag)
     }
+
+/** One-sentence summary from the claude-tldr service (TLDR_URL), or null when it is not set or fails. */
+suspend fun tldr(title: String, items: List<String>): String? {
+    val url = env("TLDR_URL") ?: return null
+    if (items.isEmpty()) return null
+    return try {
+        val body = buildJsonObject {
+            put("title", title)
+            put("text", items.joinToString("\n") { "* $it" }.take(20_000))
+        }
+        val response = http.post(url.trimEnd('/') + "/tldr") {
+            contentType(ContentType.Application.Json)
+            setBody(body.toString())
+            timeout { requestTimeoutMillis = 120_000 }
+            expectSuccess = true
+        }.bodyAsText()
+        Json.parseToJsonElement(response).jsonObject["text"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
+    } catch (e: Exception) {
+        KSLog.warning("tldr failed", e)
+        null
+    }
+}
 
 suspend fun fetchText(url: String): String = http.get(url) {
     header(HttpHeaders.UserAgent, "proxmox-release-bot")
@@ -142,7 +181,8 @@ class Poller(
                     KSLog.warning("changelog fetch failed: $url", e)
                     emptyList()
                 }
-                send(topic, packageMessage(product, latest, url, items))
+                val summary = tldr("${product.title} $latest", items)
+                send(topic, packageMessage(product, latest, changelogPage(source), items, summary))
                 KSLog.info("posted $product package $latest (was $known)")
             }
         }
