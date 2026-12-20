@@ -153,9 +153,5 @@ rust-proxmox-backup (4.2.15-1) trixie; urgency=medium
         assertEquals(listOf(ChangelogEntry("4.2.16-2", listOf("revert runtime libzstd dependency bump"))), changelogEntries(cl, "4.2.16-1"))
         val both = changelogEntries(cl, "4.2.15-1")
         assertEquals(listOf("4.2.16-2", "4.2.16-1"), both.map { it.version })
-        val m = packageMessage(Product.BACKUP, "4.2.16-2", "https://x", both.flatMap { it.items }, null, both)
-        assertTrue("<blockquote expandable><b>4.2.16-2</b>\n• revert runtime libzstd dependency bump\n<b>4.2.16-1</b>\n• fix #8502: a" in m)
-        val one = changelogEntries(cl, "4.2.16-1")
-        assertTrue("<b>4.2.16-2</b>" !in packageMessage(Product.BACKUP, "4.2.16-2", "https://x", one.flatMap { it.items }, null, one).substringAfter("</b>"))
     }
 }
