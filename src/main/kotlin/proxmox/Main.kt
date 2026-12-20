@@ -34,34 +34,62 @@ private fun env(name: String) = System.getenv(name)?.takeIf { it.isNotBlank() }
 
 fun html(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
-/** What the announcement thread's first post adds to the feed item. */
+/** What the announcement thread and the release notes add to the feed item. */
 data class Details(
     val releaseNotes: String? = null,
     val pressRelease: String? = null,
-    val base: String? = null,
-    val highlights: List<String> = emptyList(),
+    val versions: List<String> = emptyList(),
+    val highlights: List<Highlight> = emptyList(),
+    val upgradeGuide: String? = null,
 )
 
-fun message(r: Release, d: Details = Details()): String = buildString {
-    append("<b>").append(html(r.product.title)).append(' ').append(html(r.version)).append("</b>\n")
-    append(r.item.published.format(DateTimeFormatter.ofPattern("d MMM yyyy"))).append("\n\n")
-    if (d.base != null || d.highlights.isNotEmpty()) {
-        // two folded blocks: the base versions, then the highlights
-        d.base?.let { append("<blockquote expandable>").append(html(it)).append("</blockquote>\n") }
-        if (d.highlights.isNotEmpty()) {
-            append("<blockquote expandable>").append(d.highlights.joinToString("\n") { "• " + html(it) }).append("</blockquote>\n")
-        }
-    } else {
-        summary(r.item.html).takeIf { it.isNotEmpty() }?.let { append(html(it)).append("\n\n") }
+const val MAX_MESSAGE = 4000 // Telegram allows 4096 characters of text, markup not counted
+
+private fun visible(s: String) = s.replace(Regex("<[^>]+>"), "").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").length
+
+private fun highlightHtml(h: Highlight) = buildString {
+    append("<b>").append(html(h.title)).append("</b>")
+    h.details.forEach { append("\n– ").append(html(it)) }
+}
+
+private fun folded(lines: List<String>, sep: String) = "<blockquote expandable>" + lines.joinToString(sep) + "</blockquote>\n"
+
+/** The release post, and continuation messages when the highlights do not fit into one. */
+fun messages(r: Release, d: Details = Details()): List<String> {
+    val head = buildString {
+        append("<b>").append(html(r.product.title)).append(' ').append(html(r.version)).append("</b>\n")
+        append(r.item.published.format(DateTimeFormatter.ofPattern("d MMM yyyy"))).append("\n\n")
+        if (d.versions.isNotEmpty()) append(folded(d.versions.map { "• " + html(it) }, "\n"))
+        else if (d.highlights.isEmpty()) summary(r.item.html).takeIf { it.isNotEmpty() }?.let { append(html(it)).append("\n\n") }
     }
     val refs = listOfNotNull(
         d.releaseNotes?.let { "Release notes" to it },
         d.pressRelease?.let { "Press release" to it },
+        d.upgradeGuide?.let { "Upgrade guide" to it },
         "Announcement" to r.item.link,
     )
-    append(refs.joinToString(" · ") { (name, url) -> "<a href=\"${html(url)}\">$name</a>" }).append('\n')
-    append(r.product.tag)
+    val foot = refs.joinToString(" · ") { (name, url) -> "<a href=\"${html(url)}\">$name</a>" } + "\n" + r.product.tag
+
+    // the highlights go into folded blocks, as many per message as fit
+    val chunks = mutableListOf<MutableList<String>>()
+    var budget = MAX_MESSAGE - visible(head) - visible(foot)
+    for (h in d.highlights.map(::highlightHtml)) {
+        val size = visible(h) + 2
+        if (chunks.isEmpty() || size > budget) { chunks += mutableListOf<String>(); if (chunks.size > 1) budget = MAX_MESSAGE }
+        chunks.last() += h; budget -= size
+    }
+    if (chunks.isEmpty()) return listOf(head + foot)
+    return chunks.mapIndexed { i, c ->
+        val block = folded(c, "\n\n")
+        when {
+            chunks.size == 1 -> head + block + foot
+            i == 0 -> head + block + foot
+            else -> block.removeSuffix("\n")
+        }
+    }
 }
+
+fun message(r: Release, d: Details = Details()): String = messages(r, d).first()
 
 suspend fun fetchFeed(): String = fetchText(FEED)
 
@@ -114,10 +142,24 @@ class Poller(
                     KSLog.warning("thread fetch failed: ${item.link}", e)
                     null
                 }
-                val details = post?.let {
-                    Details(labelledLink(it, "Release notes"), labelledLink(it, "Press release"), baseVersions(it), highlights(it))
-                } ?: Details()
-                send(topic, message(release, details))
+                val rn = post?.let { labelledLink(it, "Release notes") }
+                // highlights and component versions as written in the release notes, else from the post
+                val notes = rn?.let {
+                    try {
+                        releaseNotes(fetchText(it), release.version)
+                    } catch (e: Exception) {
+                        KSLog.warning("release notes fetch failed: $it", e)
+                        null
+                    }
+                }
+                val details = Details(
+                    releaseNotes = rn,
+                    pressRelease = post?.let { labelledLink(it, "Press release") },
+                    versions = notes?.versions?.takeIf { it.isNotEmpty() } ?: listOfNotNull(post?.let(::baseVersions)),
+                    upgradeGuide = post?.let { upgradeGuide(it, release.version) },
+                    highlights = notes?.highlights?.takeIf { it.isNotEmpty() } ?: post?.let { highlights(it).map(::Highlight) }.orEmpty(),
+                )
+                for (text in messages(release, details)) send(topic, text)
                 KSLog.info("posted ${release.product} ${release.version}")
             } else {
                 KSLog.info("skipped: ${item.title}")

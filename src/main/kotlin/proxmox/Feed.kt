@@ -95,3 +95,12 @@ fun baseVersions(post: String): String? =
     plain(post.substringBefore("<b>Release notes</b>")).split(Regex("""\n\s*\n"""))
         .map { it.trim().replace(Regex("""\s+"""), " ") }
         .firstOrNull { Regex("""\bbased on\b""", RegexOption.IGNORE_CASE).containsMatchIn(it) }
+
+/** For a new major version (9.0): the post's link to the upgrade guide from the previous major, e.g. .../Upgrade_from_8_to_9. */
+fun upgradeGuide(post: String, version: String): String? {
+    val parts = version.split('.')
+    if (parts.drop(1).any { it != "0" }) return null
+    val major = parts[0]
+    return Regex("""href="([^"]*Upgrade_from_\d+(?:\.x)?_to_${Regex.escape(major)}(?:\.0)?)"""", RegexOption.IGNORE_CASE)
+        .find(post)?.groupValues?.get(1)?.replace("&amp;", "&")
+}
