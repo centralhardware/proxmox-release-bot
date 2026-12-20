@@ -75,14 +75,23 @@ fun labelledLink(post: String, label: String): String? =
     Regex("""<b>\s*${Regex.escape(label)}\s*</b>\s*(?:<br\s*/?>\s*)*<a href="([^"]+)"""", RegexOption.IGNORE_CASE)
         .find(post)?.groupValues?.get(1)?.replace("&amp;", "&")
 
-/** The post as plain text up to its link list ("Release notes"): the intro and the highlights, for the TL;DR. */
-fun changesText(post: String): String {
-    val head = post.substringBefore("<b>Release notes</b>")
-    return head
-        .replace(Regex("""<li[^>]*>""", RegexOption.IGNORE_CASE), "\n* ")
-        .replace(Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE), "\n")
-        .replace(Regex("<[^>]+>"), "")
-        .replace("&quot;", "\"").replace("&#039;", "'").replace("&apos;", "'")
-        .replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ").replace("&amp;", "&")
-        .lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
-}
+private fun plain(html: String) = html
+    .replace(Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE), "\n")
+    .replace(Regex("<[^>]+>"), "")
+    .replace("&quot;", "\"").replace("&#039;", "'").replace("&apos;", "'")
+    .replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ").replace("&amp;", "&")
+    .trim()
+
+/** The announcement's highlights: the bullet list before its link list. */
+fun highlights(post: String): List<String> =
+    Regex("""<li[^>]*>(.*?)</li>""", RegexOption.DOT_MATCHES_ALL)
+        .findAll(post.substringBefore("<b>Release notes</b>"))
+        .map { plain(it.groupValues[1]).replace(Regex("""\s+"""), " ") }
+        .filter { it.isNotEmpty() && !it.equals("and much more", ignoreCase = true) }
+        .toList()
+
+/** The paragraph naming the base versions, e.g. "… based on Debian 13.8 "Trixie" and includes Linux kernel 7.0 …". */
+fun baseVersions(post: String): String? =
+    plain(post.substringBefore("<b>Release notes</b>")).split(Regex("""\n\s*\n"""))
+        .map { it.trim().replace(Regex("""\s+"""), " ") }
+        .firstOrNull { Regex("""\bbased on\b""", RegexOption.IGNORE_CASE).containsMatchIn(it) }
