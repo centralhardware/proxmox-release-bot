@@ -1,10 +1,9 @@
 # proxmox-release-bot
 
 Polls the [Proxmox forum Announcements feed](https://forum.proxmox.com/forums/announcements.7/index.rss) and posts each
-stable product release (no betas or RCs) to that product's topic in a Telegram forum chat. It also watches each
-product's package in the no-subscription apt repo (`pve-manager`, `proxmox-backup-server`, `pmg-api`,
-`proxmox-datacenter-manager`, `proxmox-offline-mirror`) and posts every new version, such as point releases like 9.3.1
-that the forum never announces.
+stable product release (no betas or RCs) to that product's topic in a Telegram forum chat.
+Point updates between releases (e.g. pve-manager 9.3.1) are deliberately not posted: each Proxmox product is many
+separately versioned packages, so no single package changelog describes them.
 
 On its first start it marks everything already in the feed as seen, so it posts only releases that come out after that.
 
@@ -19,8 +18,6 @@ On its first start it marks everything already in the feed as seen, so it posts 
 | `TOPIC_PMG` | Topic id for Proxmox Mail Gateway |
 | `TOPIC_PDM` | Topic id for Proxmox Datacenter Manager |
 | `TOPIC_POM` | Topic id for Proxmox Offline Mirror |
-| `TLDR_URL` | Optional claude-tldr service (e.g. `http://10.168.0.55:8789`) for a one-line TL;DR |
-| `DEBIAN_CODENAME` | Debian release of the apt repos, default `trixie` |
 | `POLL_CRON` | [krontab](https://github.com/InsanusMokrassar/krontab) schedule (sec min hour day month), default `0 /5 * * *` |
 | `DB_FILE` | SQLite file of handled posts, `/data/bot.db` in the image: bind-mount a host folder on `/data` |
 
