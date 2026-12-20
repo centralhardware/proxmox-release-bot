@@ -43,12 +43,28 @@ fun message(r: Release): String = buildString {
 
 suspend fun fetchFeed(): String = fetchText(FEED)
 
-fun packageMessage(product: Product, version: String): String {
-    val p = product.repoPackage
-    return "<b>${html(product.title)} ${html(version)}</b>\n" +
-        "New <code>${html(p.pkg)}</code> in the no-subscription repository.\n\n" +
-        "<a href=\"https://git.proxmox.com/?p=${html(p.pkg)}.git;a=shortlog\">Changes</a>"
-}
+const val MAX_ITEMS = 15
+const val MAX_ITEMS_CHARS = 3000
+
+fun packageMessage(product: Product, version: String, changelog: String, items: List<String> = emptyList()): String =
+    buildString {
+        val p = product.repoPackage
+        append("<b>${html(product.title)} ${html(version)}</b>\n")
+        append("New <code>${html(p.pkg)}</code> in the no-subscription repository.\n\n")
+        if (items.isNotEmpty()) {
+            val shown = mutableListOf<String>()
+            var len = 0
+            for (item in items.take(MAX_ITEMS)) {
+                if (shown.isNotEmpty() && len + item.length > MAX_ITEMS_CHARS) break
+                shown += item; len += item.length
+            }
+            append("<blockquote expandable>")
+            append(shown.joinToString("\n") { "• " + html(it) })
+            if (shown.size < items.size) append("\n…and ${items.size - shown.size} more")
+            append("</blockquote>\n")
+        }
+        append("<a href=\"${html(changelog)}\">Changelog</a>")
+    }
 
 suspend fun fetchText(url: String): String = http.get(url) {
     header(HttpHeaders.UserAgent, "proxmox-release-bot")
@@ -95,7 +111,8 @@ class Poller(
      */
     private suspend fun pollRepo(product: Product, topic: Long, announced: Set<Pair<Product, String>>) {
         val p = product.repoPackage
-        val latest = latestVersion(fetchText(packagesUrl(p, codename)), p.pkg)
+        val index = fetchText(packagesUrl(p, codename))
+        val latest = latestVersion(index, p.pkg)
         if (latest == null) {
             KSLog.warning("repo ${p.repo}: ${p.pkg} not found")
             return
@@ -114,7 +131,15 @@ class Poller(
                 return
             }
             else -> {
-                send(topic, packageMessage(product, latest))
+                val (source, sourceVersion) = sourceOf(index, p.pkg, latest)
+                val url = changelogUrl(p, codename, source, sourceVersion)
+                val items = try {
+                    changelogItems(fetchText(url), known)
+                } catch (e: Exception) {
+                    KSLog.warning("changelog fetch failed: $url", e)
+                    emptyList()
+                }
+                send(topic, packageMessage(product, latest, url, items))
                 KSLog.info("posted $product package $latest (was $known)")
             }
         }
