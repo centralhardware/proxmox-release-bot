@@ -46,11 +46,11 @@ fun message(r: Release, d: Details = Details()): String = buildString {
     append("<b>").append(html(r.product.title)).append(' ').append(html(r.version)).append("</b>\n")
     append(r.item.published.format(DateTimeFormatter.ofPattern("d MMM yyyy"))).append("\n\n")
     if (d.base != null || d.highlights.isNotEmpty()) {
-        val parts = listOfNotNull(
-            d.base?.let(::html),
-            d.highlights.takeIf { it.isNotEmpty() }?.joinToString("\n") { "• " + html(it) },
-        )
-        append("<blockquote expandable>").append(parts.joinToString("\n\n")).append("</blockquote>\n")
+        // two folded blocks: the base versions, then the highlights
+        d.base?.let { append("<blockquote expandable>").append(html(it)).append("</blockquote>\n") }
+        if (d.highlights.isNotEmpty()) {
+            append("<blockquote expandable>").append(d.highlights.joinToString("\n") { "• " + html(it) }).append("</blockquote>\n")
+        }
     } else {
         summary(r.item.html).takeIf { it.isNotEmpty() }?.let { append(html(it)).append("\n\n") }
     }

@@ -77,7 +77,7 @@ Here are the highlights:<br />
     @Test fun messageFoldsDetails() {
         val r = release("Proxmox Backup Server 4.2 released!")!!
         val m = message(r, Details("https://rn", null, "Based on Debian 13 & kernel 7", listOf("S3 <sync>")))
-        assertTrue("<blockquote expandable>Based on Debian 13 &amp; kernel 7\n\n• S3 &lt;sync&gt;</blockquote>\n" in m, m)
+        assertTrue("<blockquote expandable>Based on Debian 13 &amp; kernel 7</blockquote>\n<blockquote expandable>• S3 &lt;sync&gt;</blockquote>\n" in m, m)
         assertTrue("<a href=\"https://rn\">Release notes</a> · <a href=\"" in m, m)
         assertTrue("Press release" !in m, m)
         assertTrue(m.endsWith("Announcement</a>\n#PBS"), m)
