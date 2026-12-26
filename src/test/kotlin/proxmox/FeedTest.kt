@@ -96,12 +96,15 @@ Here are the highlights:<br />
 <h3><span class="mw-headline" id="Changelog_Overview">Changelog Overview</span></h3>
 <ul><li>other</li></ul>
 <h2><span class="mw-headline" id="Proxmox_VE_9.2">Proxmox VE 9.2</span></h2>
-<ul><li>old</li></ul>"""
+<ul><li>old</li></ul>
+<h3><span class="mw-headline" id="Highlights_2">Highlights</span></h3>
+<ul><li>Older highlight.</li></ul>"""
         val n = releaseNotes(page, "9.3")!!
         assertEquals(listOf("Based on Debian Trixie (13.8)", "QEMU 11.1"), n.versions)
         assertEquals(listOf(Highlight("Guided setup of shared LVMs.", listOf("Proxmox VE can now configure it.", "Second & line.")), Highlight("Nested rules.")), n.highlights)
         assertNull(releaseNotes(page, "9.4"))
         assertEquals(listOf("old"), releaseNotes(page, "9.2")!!.versions)
+        assertEquals(listOf(Highlight("Older highlight.")), releaseNotes(page, "9.2")!!.highlights)
     }
 
     @Test fun upgradeGuideOnlyForMajor() {

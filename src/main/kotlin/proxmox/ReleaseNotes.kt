@@ -24,7 +24,8 @@ fun releaseNotes(page: String, version: String): Notes? {
     val end = headings.firstOrNull { it.range.first > start.range.last && it.groupValues[1].toInt() <= level }
     val section = page.substring(start.range.last + 1, end?.range?.first ?: page.length)
 
-    val hl = HEADING.findAll(section).firstOrNull { it.groupValues[2] == "Highlights" }
+    // by its text: MediaWiki numbers repeated ids (Highlights_5 in older sections)
+    val hl = HEADING.findAll(section).firstOrNull { plainText(it.groupValues[3]) == "Highlights" }
     val intro = if (hl != null) section.substring(0, hl.range.first) else section
     val versions = Regex("""<ul>(.*?)</ul>""", RegexOption.DOT_MATCHES_ALL).find(intro)?.groupValues?.get(1)
         ?.let { ul -> Regex("""<li>(.*?)</li>""", RegexOption.DOT_MATCHES_ALL).findAll(ul).map { plainText(it.groupValues[1]) }.toList() }
